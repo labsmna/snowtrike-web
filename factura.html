@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factura – Snowtrike (prototip MNA Labs)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="invoice">
+
+<main id="top" class="acc">
+  <div class="inv__actions">
+    <a class="link" href="compte.html#comandes">Torna al meu compte</a>
+    <button class="pill pill--small" type="button" onclick="print()">Imprimeix o desa en PDF</button>
+  </div>
+  <article class="inv" id="inv"></article>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="account.js"></script>
+<script>
+/* Snowtrike · factura (o comanda, si encara no està pagada) */
+{
+  const A = window.ACC, { $, esc, money } = A;
+  const q = new URLSearchParams(location.search);
+  const addr = (d) => [d.adreca, [d.cp, d.poblacio].filter(Boolean).join(' '), [d.provincia, d.pais].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>');
+  const eur = (c) => money(c / 100);
+  let o = null;
+  function render() {
+    if (!o) return;
+    const t = A.totals(o.items), inv = o.invoice, env = o.env.same ? o.fact : o.env;
+    const plans = [...new Set(o.items.map((x) => x.plan).filter(Boolean))];
+    const base = inv ? inv.base_cents : Math.round(o.total_cents / 1.21), vat = inv ? inv.vat_cents : o.total_cents - base;
+    $('#inv').innerHTML =
+      '<header class="inv__top"><div><p class="inv__logo">Snowtrike</p><p class="inv__muted">Sant Salvador de Guardiola, Barcelona</p><p class="inv__muted"><span>NIF: pendent de confirmar</span></p></div>'
+      + '<div class="inv__meta"><h1>' + (inv ? 'Factura' : 'Factura proforma') + '</h1>'
+      + '<p><span>Núm.</span> <strong>' + esc(inv ? inv.number : o.n) + '</strong></p>' + (inv ? '<p><span>Comanda</span> <strong>' + esc(o.n) + '</strong></p>' : '')
+      + '<p><span>Data</span> <strong>' + A.fmtDate(inv ? inv.issued_at : o.date) + '</strong></p><p><span>Estat</span> <strong>' + A.STATUS[o.status] + '</strong></p></div></header>'
+      + '<section class="inv__parties"><div><h2>Client</h2><p><strong>' + esc(o.fact.empresa) + '</strong></p><p><span>NIF / CIF</span>: ' + esc(o.fact.nif) + '</p><p>' + addr(o.fact) + '</p><p>' + esc(o.contact.email) + ' · ' + esc(o.contact.tel) + '</p></div>'
+      + '<div><h2>Enviament a</h2><p><strong>' + esc(o.env.same ? o.contact.nom + ' ' + o.contact.cognoms : o.env.nom) + '</strong></p><p>' + addr(env) + '</p>' + (o.env.same ? '' : '<p>' + esc(o.env.tel) + '</p>') + '</div></section>'
+      + '<table class="inv__table"><thead><tr><th>Concepte</th><th>Quantitat</th><th>Preu</th><th>Import</th></tr></thead><tbody>'
+      + o.items.map((x) => '<tr><td><span>' + esc(x.name) + '</span>' + (x.variant ? ' · <span>' + esc(x.variant) + '</span>' : '') + '</td><td>' + x.qty + '</td>'
+        + '<td>' + (x.unit_cents != null ? eur(x.unit_cents) : '<span>A consultar</span>') + '</td><td>' + (x.unit_cents != null ? eur(x.unit_cents * x.qty) : '<span>A consultar</span>') + '</td></tr>').join('')
+      + '</tbody></table><dl class="inv__tot"><div><dt>Base imposable</dt><dd>' + eur(base) + '</dd></div><div><dt>IVA (21%)</dt><dd>' + eur(vat) + '</dd></div>'
+      + '<div class="inv__grand"><dt>Total</dt><dd>' + eur(o.total_cents) + '</dd></div></dl>'
+      + '<p class="inv__pay"><span>Forma de pagament</span>: <span>' + esc(o.metode) + '</span>' + (plans.length ? ' · <span>' + esc(plans[0]) + '</span> (<span>3 × </span>' + money(t.quota) + ')' : '') + '</p>'
+      + (o.has_quote ? '<p class="inv__muted">Els productes amb preu a consultar te\'ls confirmem per correu abans de cobrar-los.</p>' : '')
+      + (inv ? '' : '<p class="inv__muted">Document sense validesa fiscal fins que es confirmi el pagament.</p>');
+  }
+  (async () => {
+    try { o = (await A.api('/api/order?n=' + encodeURIComponent(q.get('n') || '') + '&t=' + encodeURIComponent(q.get('t') || ''))).order; render(); }
+    catch (e) { $('#inv').innerHTML = '<p class="acc__empty">No hem trobat aquesta factura.</p>'; }
+  })();
+  document.addEventListener('langchange', render);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2B i contacte – Snowtrike (prototip MNA Labs)</title>
+<meta name="description" content="Snowtrike per a estacions d'esquí, botigues, escoles i empreses. Contacte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="b2b">
+
+<main id="top">
+  <section class="phero phero--tall">
+    <figure class="phero__media"><video data-bg data-src="media/video/band.mp4" poster="media/band.jpg" muted loop playsinline preload="none" aria-hidden="true"></video></figure>
+    <div class="phero__content">
+      <p class="crumbs"><a href="index.html">Inici</a> / Professionals</p>
+      <h1>Snowtrike<br>per a professionals</h1>
+      <p>Una activitat nova per a la teva estació, botiga o empresa. Nosaltres hi posem les Snowtrikes, la formació i el suport.</p>
+      <div class="pills pills--left"><a class="pill" href="#lloguer">Lloguer a estacions</a><a class="pill pill--ghost" href="#solicitud">Sol·licita informació</a><a class="pill pill--ghost" href="#contacte">Contacte</a></div>
+    </div>
+  </section>
+
+  <!-- Perfils -->
+  <section class="profiles" id="perfils">
+    <header class="head">
+      <p class="eyebrow">Àrea B2B</p>
+      <h2>Amb qui treballem</h2>
+    </header>
+    <div class="profiles__grid">
+      <article class="profile"><span class="profile__n">01</span><h3>Estacions d'esquí</h3><p>Una activitat diferent per als teus clients i per als riders de BTT que vénen a l'hivern.</p></article>
+      <article class="profile"><span class="profile__n">02</span><h3>Lloguer</h3><p>Flota de Snowtrikes per llogar a peu de pista, amb recanvis originals i manteniment.</p></article>
+      <article class="profile"><span class="profile__n">03</span><h3>Botigues i distribuïdors</h3><p>Ven la Snowtrike, els recanvis i la roba de la marca a la teva botiga.</p></article>
+      <article class="profile"><span class="profile__n">04</span><h3>Escoles, guies i empreses</h3><p>Sortides en grup, esdeveniments, team building i activitats per a marques.</p></article>
+    </div>
+  </section>
+
+
+  <!-- Lloguer a estacions -->
+  <section class="rent" id="lloguer">
+    <header class="head">
+      <p class="eyebrow">Nou · Lloguer a estacions</p>
+      <h2>Snowtrikes de lloguer a peu de pista</h2>
+      <p class="head__sub">Posem una flota de Snowtrikes a la teva estació. Tu les llogues als teus clients i nosaltres ens encarreguem de les Snowtrikes.</p>
+    </header>
+    <div class="rent__models">
+      <article class="rmodel"><span class="rmodel__tag">Sense inversió</span><h3>Flota en dipòsit</h3><p>Nosaltres hi posem les Snowtrikes i ens repartim els ingressos del lloguer.</p></article>
+      <article class="rmodel rmodel--hi"><span class="rmodel__tag">Quota fixa</span><h3>Lloguer de temporada</h3><p>Una quota per Snowtrike i temporada, amb el manteniment inclòs.</p></article>
+      <article class="rmodel"><span class="rmodel__tag">Preu de flota</span><h3>Compra de flota</h3><p>Compres les Snowtrikes amb preu de flota i les pagues en 3 mesos sense interessos.</p></article>
+    </div>
+    <div class="rent__grid">
+      <div class="rent__inc">
+        <h3>Què hi ha inclòs</h3>
+        <ul>
+          <li>Snowtrikes a punt per a cada temporada</li>
+          <li>Formació per al personal de l'estació</li>
+          <li>Recanvis originals i manteniment</li>
+          <li>Material per promocionar l'activitat</li>
+          <li>Un rider de l'equip el primer cap de setmana</li>
+        </ul>
+      </div>
+      <div class="calc" id="calc">
+        <h3>Calcula quant pot facturar la teva estació</h3>
+        <div class="calc__fields">
+          <label class="calc__f"><span class="calc__l">Snowtrikes</span><output class="calc__v" id="cBikesOut"></output><input type="range" id="cBikes" min="2" max="20" step="1" value="6" data-unit=""></label>
+          <label class="calc__f"><span class="calc__l">Preu per sessió</span><output class="calc__v" id="cPriceOut"></output><input type="range" id="cPrice" min="20" max="80" step="5" value="35" data-unit="€"></label>
+          <label class="calc__f"><span class="calc__l">Sessions per Snowtrike i dia</span><output class="calc__v" id="cSessOut"></output><input type="range" id="cSess" min="1" max="8" step="1" value="4" data-unit=""></label>
+          <label class="calc__f"><span class="calc__l">Dies de temporada</span><output class="calc__v" id="cDaysOut"></output><input type="range" id="cDays" min="30" max="150" step="5" value="100" data-unit=""></label>
+          <label class="calc__f"><span class="calc__l">Ocupació</span><output class="calc__v" id="cOccOut"></output><input type="range" id="cOcc" min="10" max="100" step="5" value="50" data-unit="%"></label>
+        </div>
+        <div class="calc__res">
+          <p class="calc__rl">Ingressos de lloguer per temporada</p>
+          <p class="calc__total" id="cTotal"></p>
+          <p class="calc__note">Estimació orientativa. Els números reals depenen de l'estació i de la temporada.</p>
+          <a class="pill" href="#solicitud" id="cGo">Demana una proposta</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Com funciona -->
+  <section class="steps">
+    <figure class="steps__media"><img src="media/riders-2.jpg" alt="Rider amb la Snowtrike a contrallum" loading="lazy"></figure>
+    <div class="steps__content">
+      <p class="eyebrow">Com funciona</p>
+      <h2>De la primera trucada a la primera baixada</h2>
+      <ol class="steps__list">
+        <li><span>01</span><div><h3>Ens expliques el projecte</h3><p>Quin tipus de negoci tens, on ets i quantes Snowtrikes et farien falta.</p></div></li>
+        <li><span>02</span><div><h3>Et fem una proposta</h3><p>Unitats, recanvis i condicions adaptades al teu cas.</p></div></li>
+        <li><span>03</span><div><h3>Formació i entrega</h3><p>T'ensenyem a fer-les servir i a mantenir-les, i et deixem a punt per a la temporada.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Formulari B2B -->
+  <section class="formsec" id="solicitud">
+    <header class="head">
+      <p class="eyebrow">Sol·licitud B2B</p>
+      <h2>Parlem-ne</h2>
+      <p class="head__sub">Omple el formulari i t'enviarem la proposta. El missatge s'obre a WhatsApp perquè el revisis abans d'enviar-lo.</p>
+    </header>
+    <form class="form" id="b2bForm" novalidate>
+      <div class="field"><label for="f-company">Empresa</label><input id="f-company" name="Empresa" required autocomplete="organization"></div>
+      <div class="field"><label for="f-name">Nom i cognoms</label><input id="f-name" name="Nom" required autocomplete="name"></div>
+      <div class="field"><label for="f-email">Correu electrònic</label><input id="f-email" name="Correu" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="f-tel">Telèfon</label><input id="f-tel" name="Telèfon" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="f-type">Tipus de negoci</label>
+        <select id="f-type" name="Tipus" required>
+          <option value="">Tria'n un</option>
+          <option>Estació d'esquí</option><option>Lloguer</option><option>Botiga o distribuïdor</option><option>Escola o guia</option><option>Empresa o esdeveniment</option><option>Altres</option>
+        </select></div>
+      <div class="field"><label for="f-country">País</label><input id="f-country" name="País" autocomplete="country-name"></div>
+      <div class="field"><label for="f-units">Unitats aproximades</label>
+        <select id="f-units" name="Unitats"><option>1–5</option><option>6–15</option><option>16–30</option><option>Més de 30</option><option>Encara no ho sé</option></select></div>
+      <div class="field field--full"><label for="f-msg">Explica'ns el projecte</label><textarea id="f-msg" name="Missatge" rows="5"></textarea></div>
+      <label class="check field--full"><input type="checkbox" required name="privacitat"> <span>Accepto que Snowtrike faci servir aquestes dades per respondre la sol·licitud.</span></label>
+      <div class="field--full form__actions"><button class="pill" type="submit">Envia la sol·licitud</button><p class="form__msg" id="b2bMsg" role="status"></p></div>
+    </form>
+  </section>
+
+  <!-- Contacte -->
+  <section class="contact" id="contacte">
+    <header class="head">
+      <p class="eyebrow">Contacte</p>
+      <h2>Parla amb algú de l'equip</h2>
+      <p class="head__sub">Dubtes, comandes, recanvis o proves. Responem nosaltres.</p>
+    </header>
+    <div class="help__grid">
+      <div class="help__item"><h3>WhatsApp</h3><p>+34 654 11 84 02</p><a class="pill pill--small pill--ghost" href="https://wa.me/34654118402" target="_blank" rel="noopener">Xateja</a></div>
+      <div class="help__item"><h3>Instagram</h3><p>@snowtrike</p><a class="pill pill--small pill--ghost" href="https://www.instagram.com/snowtrike/" target="_blank" rel="noopener">Segueix-nos</a></div>
+      <div class="help__item"><h3>On som</h3><p>Sant Salvador de Guardiola, Barcelona</p><a class="pill pill--small pill--ghost" href="https://www.google.com/maps/search/?api=1&query=Sant+Salvador+de+Guardiola" target="_blank" rel="noopener">Mapa</a></div>
+    </div>
+    <form class="form form--short" id="contactForm" novalidate>
+      <div class="field"><label for="c-name">Nom</label><input id="c-name" name="Nom" required autocomplete="name"></div>
+      <div class="field"><label for="c-topic">Tema</label>
+        <select id="c-topic" name="Tema"><option>Comprar una Snowtrike</option><option>Recanvis</option><option>Roba</option><option>Jornada de prova</option><option>Altres</option></select></div>
+      <div class="field field--full"><label for="c-msg">Missatge</label><textarea id="c-msg" name="Missatge" rows="4" required></textarea></div>
+      <div class="field--full form__actions"><button class="pill" type="submit">Envia per WhatsApp</button><p class="form__msg" id="contactMsg" role="status"></p></div>
+    </form>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="b2b.js"></script>
+</body>
+</html>

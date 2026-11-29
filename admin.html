@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administració – Snowtrike</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="admin">
+
+<main id="top" class="acc">
+  <header class="acc__head adm__head">
+    <div><p class="crumbs"><a href="compte.html">El meu compte</a> / Administració</p><h1>Comandes</h1></div>
+    <button class="pill pill--small pill--ghost" id="csv" type="button" hidden>Exporta CSV</button>
+  </header>
+  <p class="acc__empty" id="admMsg"></p>
+  <div class="adm" id="adm" hidden>
+    <div class="adm__filters" id="filters">
+      <button class="filter is-active" data-st="">Totes</button>
+      <button class="filter" data-st="pending">Pendents de pagament</button>
+      <button class="filter" data-st="paid">Pagades</button>
+      <button class="filter" data-st="shipped">Enviades</button>
+      <button class="filter" data-st="cancelled">Cancel·lades</button>
+    </div>
+    <div class="adm__wrap">
+      <table class="adm__table">
+        <thead><tr><th>Comanda</th><th>Data</th><th>Client</th><th>Productes</th><th>Pagament</th><th>Total</th><th>Estat</th><th>Factura</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="account.js"></script>
+<script>
+/* Snowtrike · administració de comandes (només per a comptes amb is_admin) */
+{
+  const A = window.ACC, { $, $$, esc, money } = A;
+  let orders = [], st = '';
+
+  function draw() {
+    const list = st ? orders.filter((o) => o.status === st) : orders;
+    $('#rows').innerHTML = list.length ? list.map((o) => `
+      <tr>
+        <td><strong>${esc(o.n)}</strong></td>
+        <td>${A.fmtDate(o.date)}</td>
+        <td>${esc(o.fact.empresa)}<br><span class="adm__mute">${esc(o.email)}</span></td>
+        <td>${o.items.map((x) => `${x.qty} × ${esc(x.name)}${x.variant ? `<br><span class="adm__mute">${esc(x.variant)}</span>` : ''}${x.unit_cents == null ? ' <span class="adm__warn">(a consultar)</span>' : ''}`).join('<br>')}</td>
+        <td>${esc(o.metode)}${o.items.some((x) => x.plan) ? '<br><span class="adm__mute">3 mesos</span>' : ''}</td>
+        <td><strong>${money(o.total_cents / 100)}</strong></td>
+        <td><select data-n="${esc(o.n)}" class="adm__st adm__st--${o.status}">${Object.entries(A.STATUS).map(([k, v]) => `<option value="${k}"${k === o.status ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
+        <td>${o.invoice ? `<a class="link" href="factura.html?n=${encodeURIComponent(o.n)}">${esc(o.invoice.number)}</a>` : `<a class="adm__mute" href="factura.html?n=${encodeURIComponent(o.n)}">Proforma</a>`}</td>
+      </tr>`).join('') : '<tr><td colspan="8" class="adm__mute">No hi ha comandes.</td></tr>';
+  }
+
+  async function load() {
+    try {
+      const me = await A.me();
+      if (!me || !me.admin) { $('#admMsg').innerHTML = 'Aquesta pàgina és només per a l\'equip de Snowtrike. <a class="link" href="compte.html">Inicia sessió</a>'; return; }
+      orders = (await A.api('/api/admin/orders')).orders;
+      $('#adm').hidden = false; $('#csv').hidden = false; $('#admMsg').textContent = '';
+      draw();
+    } catch (e) { $('#admMsg').textContent = e.message; }
+  }
+
+  $('#filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-st]'); if (!b) return;
+    st = b.dataset.st; $$('#filters .filter').forEach((x) => x.classList.toggle('is-active', x === b)); draw();
+  });
+  $('#rows').addEventListener('change', async (e) => {
+    const s = e.target.closest('select[data-n]'); if (!s) return;
+    if (s.value === 'paid' && !confirm('Marcar com a pagada? Es generarà la factura amb el número següent i no es pot desfer.')) { draw(); return; }
+    try {
+      const { order } = await A.api('/api/admin/status', 'POST', { n: s.dataset.n, status: s.value });
+      orders = orders.map((o) => (o.n === order.n ? order : o)); draw();
+    } catch (err) { alert(err.message); draw(); }
+  });
+  /* Exportació per a la gestoria: una fila per comanda */
+  $('#csv').addEventListener('click', () => {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const head = ['Comanda', 'Data', 'Estat', 'Factura', 'Client', 'NIF', 'Adreça', 'CP', 'Població', 'Província', 'País', 'Correu', 'Telèfon', 'Pagament', 'Base', 'IVA', 'Total', 'Productes'];
+    const lines = orders.map((o) => {
+      const base = o.invoice ? o.invoice.base_cents : Math.round(o.total_cents / 1.21);
+      return [o.n, o.date, A.STATUS[o.status], o.invoice ? o.invoice.number : '', o.fact.empresa, o.fact.nif, o.fact.adreca, o.fact.cp, o.fact.poblacio, o.fact.provincia, o.fact.pais,
+        o.email, o.contact.tel, o.metode, (base / 100).toFixed(2), ((o.total_cents - base) / 100).toFixed(2), (o.total_cents / 100).toFixed(2),
+        o.items.map((x) => x.qty + ' x ' + x.name + (x.variant ? ' (' + x.variant + ')' : '')).join(' | ')].map(q).join(';');
+    });
+    const blob = new Blob(['﻿' + [head.map(q).join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'comandes-snowtrike.csv'; a.click();
+  });
+  load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comanda – Snowtrike (prototip MNA Labs)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="checkout">
+
+<main id="top" class="acc">
+  <header class="acc__head">
+    <p class="crumbs"><a href="botiga.html">Botiga</a> / Comanda</p>
+    <h1>Finalitza la comanda</h1>
+  </header>
+
+  <div class="co" id="co">
+    <div class="co__main">
+      <div class="co__who" id="coWho"></div>
+      <form id="coForm" novalidate>
+        <section class="acc__sec">
+          <h2><span class="co__n">01</span> Dades de contacte</h2>
+          <div class="form form--tight" id="cContact"></div>
+        </section>
+        <section class="acc__sec">
+          <h2><span class="co__n">02</span> Dades de facturació</h2>
+          <div class="form form--tight" id="cFact"></div>
+        </section>
+        <section class="acc__sec">
+          <h2><span class="co__n">03</span> Adreça d'enviament</h2>
+          <label class="check"><input type="checkbox" id="cSame" checked> <span>La mateixa que la de facturació</span></label>
+          <div class="form form--tight" id="cEnv" hidden></div>
+        </section>
+        <section class="acc__sec">
+          <h2><span class="co__n">04</span> Pagament</h2>
+          <div class="plans">
+            <label class="plan"><input type="radio" name="metode" value="Targeta" checked><span class="plan__t">Targeta</span></label>
+            <label class="plan"><input type="radio" name="metode" value="Transferència bancària"><span class="plan__t">Transferència bancària</span></label>
+            <label class="plan"><input type="radio" name="metode" value="Bizum"><span class="plan__t">Bizum</span></label>
+          </div>
+        </section>
+        <div class="co__end">
+          <div id="cSaveRow">
+            <label class="check"><input type="checkbox" id="cSave" checked> <span>Crea'm un compte amb aquestes dades</span></label>
+            <div class="field" id="cPassRow"><label for="c-pass">Contrasenya</label><input id="c-pass" type="password" required minlength="8" autocomplete="new-password"></div>
+          </div>
+          <label class="check"><input type="checkbox" required> <span>Accepto les condicions de venda i la política de privacitat.</span></label>
+          <button class="pill pill--block" type="submit">Confirma la comanda</button>
+          <p class="form__msg" id="coMsg" role="status"></p>
+          <p class="acc__proto" id="coPayNote"></p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="co__sum" id="coSum"></aside>
+  </div>
+
+  <!-- Confirmació -->
+  <section class="co__done" id="coDone" hidden>
+    <p class="eyebrow">Comanda rebuda</p>
+    <h2>Gràcies! Hem rebut la teva comanda</h2>
+    <p class="co__num"><span>Número de comanda</span> <strong id="doneN"></strong></p>
+    <p class="acc__lead" id="doneLead"></p>
+    <div class="pills"><a class="pill" id="doneInv" href="#">Veure la factura proforma</a><a class="pill pill--ghost" href="compte.html#comandes">Les meves comandes</a></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="account.js"></script>
+<script>
+/* Snowtrike · finalitzar la comanda */
+{
+  const A = window.ACC, { $, esc, money } = A;
+  const q = new URLSearchParams(location.search);
+  let user = null, cfg = { stripe: false };
+
+  function summary() {
+    const items = A.cartItems(), t = A.totals(items);
+    $('#coSum').innerHTML = '<h2>Resum</h2>' + (items.length
+      ? '<ul class="co__items">' + items.map((x) => '<li><div class="cart__thumb">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</div>'
+        + '<div><p class="co__iname">' + esc(x.name) + '</p><p class="co__imeta">' + (x.variant ? '<span>' + esc(x.variant) + '</span> · ' : '') + '<span>' + x.qty + '</span> ×' + (x.plan ? ' · <span>' + esc(x.plan) + '</span>' : '') + '</p></div>'
+        + '<span class="co__iprice">' + (x.price ? money(x.price * x.qty) : '<span>A consultar</span>') + '</span></li>').join('') + '</ul>'
+        + '<dl class="co__tot"><div><dt>Subtotal</dt><dd>' + money(t.total) + '</dd></div><div><dt>Enviament</dt><dd>A confirmar</dd></div>'
+        + '<div class="co__grand"><dt>Total</dt><dd>' + money(t.total) + '</dd></div>'
+        + (t.plan ? '<div class="co__today"><dt>Avui pagues</dt><dd>' + money(t.today) + '</dd></div><div class="co__later"><dt>Després, 2 quotes de</dt><dd>' + money(t.quota) + '</dd></div>' : '') + '</dl>'
+        + '<p class="co__note">Preus amb IVA inclòs.</p>' + (t.pending ? '<p class="co__note">Els productes amb preu a consultar te\'ls confirmem per correu abans de cobrar-los.</p>' : '')
+      : '<p class="acc__empty">La cistella és buida.</p><a class="pill pill--small" href="botiga.html">Ves a la botiga</a>');
+    $('#coForm').hidden = !items.length;
+  }
+
+  function form() {
+    const u = user || {};
+    $('#coWho').innerHTML = user
+      ? '<p><span>Has iniciat sessió com a</span> <strong>' + esc(u.nom) + ' ' + esc(u.cognoms || '') + '</strong> <span class="co__mail">(' + esc(u.email) + ')</span></p>'
+      : '<p><span>Ja tens compte?</span> <a class="link" href="compte.html?next=comanda">Inicia sessió</a> <span>per omplir les dades automàticament.</span></p>';
+    $('#cContact').innerHTML = A.fields('contact', 'k', u);
+    $('#cFact').innerHTML = A.fields('fact', 'f', u.fact || {});
+    $('#cEnv').innerHTML = A.fields('env', 'e', (u.env && !u.env.same) ? u.env : {});
+    $('#cSame').checked = !u.env || u.env.same !== false;
+    $('#cEnv').hidden = $('#cSame').checked;
+    $('#cSaveRow').hidden = !!user;
+    if (user) $('#k-email').readOnly = true;
+  }
+  function payNote() {
+    const m = $('#coForm').metode.value;
+    $('#coPayNote').textContent = m === 'Targeta' && cfg.stripe ? 'Et portarem a la pàgina de pagament segur per pagar amb targeta.' : 'Rebràs les instruccions de pagament per correu quan confirmem la comanda.';
+  }
+  function showDone(n, token, paid) {
+    $('#co').hidden = true; $('#coDone').hidden = false;
+    $('#doneN').textContent = n; $('#doneInv').href = 'factura.html?n=' + encodeURIComponent(n) + '&t=' + encodeURIComponent(token);
+    $('#doneLead').textContent = paid ? 'Pagament rebut. T\'enviarem la confirmació per correu.' : 'Rebràs les instruccions de pagament per correu quan confirmem la comanda.';
+    localStorage.removeItem('snowtrike-cart'); document.querySelector('#cartCount').textContent = '0';
+    scrollTo(0, 0);
+  }
+
+  $('#cSame').addEventListener('change', (e) => { $('#cEnv').hidden = e.target.checked; });
+  $('#cSave').addEventListener('change', (e) => { $('#cPassRow').hidden = !e.target.checked; });
+  $('#coForm').addEventListener('change', (e) => { if (e.target.name === 'metode') payNote(); });
+  $('#coForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, btn = f.querySelector('[type=submit]');
+    if (!A.check(f)) { $('#coMsg').textContent = 'Revisa els camps marcats.'; return; }
+    const same = $('#cSame').checked;
+    btn.disabled = true; $('#coMsg').textContent = '';
+    try {
+      const r = await A.api('/api/checkout', 'POST', {
+        items: A.toServer(A.cartItems()), contact: A.values(f, 'contact', 'k'), fact: A.values(f, 'fact', 'f'),
+        env: same ? { same: true } : { same: false, ...A.values(f, 'env', 'e') }, metode: f.metode.value,
+        createAccount: !user && $('#cSave').checked, password: $('#c-pass').value,
+      });
+      if (r.pay) { location.href = r.pay; return; }
+      showDone(r.n, r.token, false);
+    } catch (err) { $('#coMsg').textContent = err.message; btn.disabled = false; }
+  });
+  document.addEventListener('langchange', summary);
+
+  (async () => {
+    if (q.get('ok')) return showDone(q.get('ok'), q.get('t') || '', true);
+    if (q.get('cancel')) $('#coMsg').textContent = 'El pagament s\'ha cancel·lat. Pots tornar-ho a provar.';
+    try { [user, cfg] = await Promise.all([A.me(), A.api('/api/config')]); } catch (e) { $('#coMsg').textContent = e.message; }
+    summary(); form(); payNote();
+  })();
+}
+</script>
+</body>
+</html>

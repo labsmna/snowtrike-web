@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El meu compte – Snowtrike (prototip MNA Labs)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="account">
+
+<main id="top" class="acc">
+  <header class="acc__head">
+    <p class="crumbs"><a href="index.html">Inici</a> / El meu compte</p>
+    <h1 id="accTitle">El meu compte</h1>
+  </header>
+
+  <!-- Sense sessió: entrar o crear compte -->
+  <div class="acc__auth" id="accAuth" hidden>
+    <form class="acc__box" id="loginForm" novalidate>
+      <h2>Inicia sessió</h2>
+      <div class="field"><label for="l-email">Correu electrònic</label><input id="l-email" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="l-pass">Contrasenya</label><input id="l-pass" type="password" required autocomplete="current-password"></div>
+      <button class="pill pill--block" type="submit">Entra</button>
+      <p class="form__msg" id="loginMsg" role="status"></p>
+    </form>
+    <form class="acc__box" id="signupForm" novalidate>
+      <h2>Crea un compte</h2>
+      <p class="acc__lead">Desa les teves dades d'enviament i facturació, i consulta les teves comandes i factures.</p>
+      <div class="form form--tight" id="signupFields"></div>
+      <div class="field"><label for="s-pass">Contrasenya</label><input id="s-pass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <label class="check"><input type="checkbox" required> <span>Accepto que Snowtrike desi aquestes dades per gestionar les meves comandes i factures.</span></label>
+      <button class="pill pill--block" type="submit">Crea el compte</button>
+      <p class="form__msg" id="signupMsg" role="status"></p>
+    </form>
+  </div>
+
+  <!-- Amb sessió: dades i comandes -->
+  <div class="acc__panel" id="accPanel" hidden>
+    <nav class="acc__nav" aria-label="El meu compte">
+      <a href="#dades" class="is-active">Les meves dades</a>
+      <a href="#comandes">Les meves comandes</a>
+      <button type="button" id="logout">Tanca la sessió</button>
+    </nav>
+    <div class="acc__main">
+      <form id="profileForm" novalidate>
+        <section class="acc__sec" id="dades">
+          <h2>Dades de contacte</h2>
+          <div class="form form--tight" id="pContact"></div>
+        </section>
+        <section class="acc__sec">
+          <h2>Dades de facturació</h2>
+          <div class="form form--tight" id="pFact"></div>
+        </section>
+        <section class="acc__sec">
+          <h2>Adreça d'enviament</h2>
+          <label class="check"><input type="checkbox" id="pSame"> <span>La mateixa que la de facturació</span></label>
+          <div class="form form--tight" id="pEnv"></div>
+        </section>
+        <div class="form__actions"><button class="pill" type="submit">Desa els canvis</button><p class="form__msg" id="profileMsg" role="status"></p></div>
+      </form>
+      <section class="acc__sec" id="comandes">
+        <h2>Les meves comandes</h2>
+        <div id="orderList"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="account.js"></script>
+<script>
+/* Snowtrike · el meu compte */
+{
+  const A = window.ACC, { $, $$, esc, money } = A;
+  const next = new URLSearchParams(location.search).get('next');
+  const say = (el, msg) => { $(el).textContent = msg; };
+
+  async function render() {
+    let u = null;
+    try { u = await A.me(); } catch (e) { say('#loginMsg', e.message); }
+    $('#accAuth').hidden = !!u; $('#accPanel').hidden = !u;
+    if (!u) { $('#accTitle').innerHTML = '<span>El meu compte</span>'; $('#signupFields').innerHTML = A.fields('contact', 's'); return; }
+    $('#accTitle').innerHTML = '<span>Hola,</span> <span>' + esc(u.nom) + '</span>';
+    $('#pContact').innerHTML = A.fields('contact', 'p', u);
+    $('#pFact').innerHTML = A.fields('fact', 'f', u.fact);
+    $('#pEnv').innerHTML = A.fields('env', 'e', u.env);
+    $('#pSame').checked = u.env.same !== false;
+    $('#pEnv').hidden = $('#pSame').checked;
+    $('#p-email').readOnly = true;
+    if (u.admin && !$('.acc__nav [href="admin.html"]')) $('.acc__nav').insertAdjacentHTML('beforeend', '<a href="admin.html">Administració</a>');
+    const { orders } = await A.api('/api/orders');
+    $('#orderList').innerHTML = orders.length ? '<ul class="olist">' + orders.map((o) => {
+      const n = o.items.reduce((s, x) => s + x.qty, 0);
+      return '<li class="olist__i"><div><p class="olist__n">' + o.n + '</p><p class="olist__d">' + A.fmtDate(o.date) + ' · <span>' + n + '</span> <span>' + (n === 1 ? 'producte' : 'productes') + '</span></p></div>'
+        + '<span class="olist__s olist__s--' + o.status + '">' + A.STATUS[o.status] + '</span><strong>' + money(o.total_cents / 100) + '</strong>'
+        + '<a class="link" href="factura.html?n=' + encodeURIComponent(o.n) + '">' + (o.invoice ? 'Veure factura' : 'Veure comanda') + '</a></li>';
+    }).join('') + '</ul>' : '<p class="acc__empty">Encara no has fet cap comanda.</p><a class="pill pill--small" href="botiga.html">Ves a la botiga</a>';
+  }
+  const done = () => { if (next === 'comanda') location.href = 'comanda.html'; else render(); };
+
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!A.check(e.target)) return;
+    try { await A.api('/api/auth/login', 'POST', { email: $('#l-email').value, password: $('#l-pass').value }); done(); }
+    catch (err) { say('#loginMsg', err.message); }
+  });
+  $('#signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!A.check(e.target)) { say('#signupMsg', 'Revisa els camps marcats.'); return; }
+    try { await A.api('/api/auth/register', 'POST', { ...A.values(e.target, 'contact', 's'), password: $('#s-pass').value }); done(); }
+    catch (err) { say('#signupMsg', err.message); }
+  });
+  $('#accPanel').addEventListener('change', (e) => { if (e.target.id === 'pSame') $('#pEnv').hidden = e.target.checked; });
+  $('#profileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!A.check(e.target)) { say('#profileMsg', 'Revisa els camps marcats.'); return; }
+    const f = e.target, same = $('#pSame').checked;
+    try {
+      await A.api('/api/me', 'PUT', { contact: A.values(f, 'contact', 'p'), fact: A.values(f, 'fact', 'f'), env: same ? { same: true } : { same: false, ...A.values(f, 'env', 'e') } });
+      say('#profileMsg', 'Canvis desats.');
+    } catch (err) { say('#profileMsg', err.message); }
+  });
+  $('#logout').addEventListener('click', async () => { await A.api('/api/auth/logout', 'POST', {}); render(); });
+  $$('.acc__nav a').forEach((x) => x.addEventListener('click', () => $$('.acc__nav a').forEach((y) => y.classList.toggle('is-active', y === x))));
+  document.addEventListener('langchange', () => { if (!$('#accPanel').hidden) render(); });
+  render();
+}
+</script>
+</body>
+</html>
