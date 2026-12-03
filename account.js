@@ -4,6 +4,7 @@ window.ACC = (function () {
   const { $, $$, esc, money } = window.ST;
 
   async function api(url, method = 'GET', body) {
+    if (window.SHOP_API) return window.SHOP_API(url, method, body); // Supabase (js/shop-supabase.js)
     const r = await fetch(url, {
       method, credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : {},

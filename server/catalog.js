@@ -26,8 +26,17 @@ const PLAN = '3 mesos sense interessos';
 
 /* Converteix una línia de la cistella en una línia de comanda amb el preu oficial.
    Llença un error si el producte o les opcions no són vàlids. */
+/* El preu bo és el del catàleg que s'edita al panell (data/catalog.json). */
+function live(sku) {
+  const base = PRODUCTS[sku];
+  if (!base) return null;
+  const p = require('./panel').catalog().products.find((x) => x.id === sku);
+  if (!p || p.status !== 'active') return null;
+  return { ...base, name: p.name, price: p.quote ? null : Math.round(p.price * 100), textExtra: p.options ? Math.round(p.options.textExtra * 100) : base.textExtra };
+}
+
 function priceLine(line) {
-  const p = PRODUCTS[line.sku];
+  const p = live(line.sku);
   if (!p) throw new Error('Producte desconegut');
   const qty = Math.trunc(Number(line.qty));
   if (!(qty >= 1 && qty <= 20)) throw new Error('Quantitat no vàlida');

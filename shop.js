@@ -107,7 +107,7 @@
     thumbs.forEach((t) => t.classList.toggle('is-active', t.dataset.src === src));
   }
   /* Model: estàndard o personalitzat (preus provisionals) */
-  const BASE = 3700, CUSTOM = 3990, TEXT = 60;
+  let BASE = 3700, CUSTOM = 3990, TEXT = 60; // per defecte; manen els del panell
   const val = (n) => $(`input[name="${n}"]:checked`);
   const cfg = () => ({ frame: val('frame').dataset.c, skis: val('skis').dataset.c, grips: val('grips').dataset.c, text: $('#cText').value.trim().toUpperCase() });
   const isCustom = () => val('model').value === 'custom';
@@ -140,6 +140,31 @@
   document.addEventListener('langchange', update);
   if (new URLSearchParams(location.search).get('model') === 'custom') { pick('custom'); setTimeout(() => goTo($('.buy')), 500); }
   update();
+
+  /* Preus del catàleg que s'edita al panell. Sense servidor (demo), es queden els de la pàgina. */
+  (async () => {
+    const B = window.SNOWTRIKE_BACKEND || { type: 'local' };
+    try {
+      const list = B.type === 'supabase'
+        ? (await (await fetch(B.url + '/rest/v1/products?select=data&status=eq.active', { headers: { apikey: B.key } })).json()).map((r) => r.data)
+        : (await (await fetch('/api/catalog')).json()).products;
+      const get = (id) => list.find((p) => p.id === id);
+      const std = get('snowtrike'), custom = get('snowtrike-custom');
+      if (std) BASE = std.price;
+      if (custom) { CUSTOM = custom.price; if (custom.options) TEXT = custom.options.textExtra; }
+      P.forEach((p, i) => {
+        const live = get(p.id);
+        if (!live || live.quote || !p.price) return;
+        p.price = live.price;
+        const el = grid.querySelector('[data-i="' + i + '"] .part__price [data-price]');
+        if (el) setPrice(el, live.price);
+      });
+      setPrice($('input[name="model"][value="std"]').closest('.plan').querySelector('[data-price]'), BASE);
+      setPrice($('input[name="model"][value="custom"]').closest('.plan').querySelector('[data-price]'), CUSTOM);
+      setPrice($('.custom__plus [data-price]'), TEXT);
+      update();
+    } catch (e) { /* demo sense servidor */ }
+  })();
 
   /* Vista ràpida */
   const qv = $('#qv'); let qi = 0, size = null;

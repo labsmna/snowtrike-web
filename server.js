@@ -20,9 +20,10 @@ const PORT = process.env.PORT || 4930;
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 /* Fitxers que mai s'han de servir */
-const PRIVATE = /^\/(server|data|node_modules)\/|^\/server\.js$|\/\./;
+const PRIVATE = /^\/(server|data|node_modules|tools|supabase)\/|^\/server\.js$|\/\./;
 const SECURITY = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -44,7 +45,8 @@ async function api(req, res) {
     const raw = req.method === 'GET' ? '' : await readBody(req);
     const isWebhook = req.url.startsWith('/api/stripe/webhook');
     // Protecció CSRF: les peticions que canvien dades han de venir de la nostra web en JSON.
-    if (req.method !== 'GET' && !isWebhook && !(req.headers['content-type'] || '').startsWith('application/json')) throw new HttpError(415, 'Format no vàlid');
+    if (req.method !== 'GET' && !isWebhook && raw && !(req.headers['content-type'] || '').startsWith('application/json')) throw new HttpError(415, 'Format no vàlid');
+    if (req.method !== 'GET' && !isWebhook && !raw && !(req.headers.authorization || '').startsWith('Bearer ')) throw new HttpError(415, 'Format no vàlid');
     let body = {};
     if (raw && !isWebhook) { try { body = JSON.parse(raw); } catch (e) { throw new HttpError(400, 'JSON no vàlid'); } }
     const secure = process.env.NODE_ENV === 'production';

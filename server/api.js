@@ -4,6 +4,7 @@ const { db, tx } = require('./db');
 const auth = require('./auth');
 const stripe = require('./stripe');
 const { priceLine } = require('./catalog');
+const { panel } = require('./panel');
 
 const VAT = 0.21; // preus amb IVA inclòs
 const STATUSES = ['pending', 'paid', 'shipped', 'cancelled'];
@@ -62,6 +63,9 @@ async function handle(req, res, { body, raw, baseUrl, secure, ip }) {
   const needMe = () => { if (!me) throw new HttpError(401, 'Cal iniciar sessió'); return me; };
   const needAdmin = () => { if (!me || !me.is_admin) throw new HttpError(403, 'Només per a administració'); return me; };
   const login = (id) => res.setHeader('Set-Cookie', auth.cookieFor(auth.createSession(id), secure));
+
+  const fromPanel = await panel(req, route, url, body, { markPaid, HttpError, ip });
+  if (fromPanel !== undefined) return fromPanel;
 
   switch (route) {
     /* Compte */
@@ -174,6 +178,10 @@ async function handle(req, res, { body, raw, baseUrl, secure, ip }) {
       if (body.status === 'paid') markPaid(o.id);
       else db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(body.status, o.id);
       return { order: orderView(db.prepare('SELECT * FROM orders WHERE id = ?').get(o.id)) };
+    }
+    case 'GET /api/catalog': {
+      const c = require('./panel').catalog();
+      return { products: c.products.filter((p) => p.status === 'active') };
     }
     case 'GET /api/config':
       return { stripe: stripe.enabled() };
