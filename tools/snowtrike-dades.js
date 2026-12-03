@@ -10,16 +10,16 @@ const ROOT = path.join(__dirname, '..');
 // Preus provisionals: els ha de confirmar Snowtrike (es poden canviar al panell).
 const config = {
   currency: 'EUR', vat: 0.21,
-  company: { name: 'Snowtrike', nif: '', address: 'Sant Salvador de Guardiola (Barcelona)', registry: '', email: 'info@snowtrike.es', phone: '+34 654 11 84 02' },
-  bank: { holder: 'Snowtrike', iban: '' },
+  company: { name: 'Snowtrike SL', nif: '', address: 'Sant Salvador de Guardiola (Barcelona)', registry: '', email: 'marketingsnowtrike@gmail.com', phone: '+34 654 11 84 02' },
+  bank: { holder: 'Snowtrike SL', iban: '' },
   cancel: { hours: 24 },
   payments: { plan3: true },
   shipping: {
-    autoLabel: false, prepDays: 3,
-    pickup: { enabled: true, address: 'Sant Salvador de Guardiola (Barcelona)' },
+    autoLabel: false, prepDays: 7,
+    pickup: { enabled: true, address: 'Santpedor (Barcelona)' },
     sendcloud: { methodHome: '', methodExpress: '' },
     packlink: { enabled: false },
-    // Una Snowtrike pesa uns 16 kg: preu propi per zona, sigui quin sigui el pes.
+    // Una Snowtrike pesa uns 17 kg: preu propi per zona, sigui quin sigui el pes.
     flat: { standard: true, express: false, maxKg: 200 },
     zones: [
       { id: 'peninsula', name: 'Península', enabled: true, rates: [6.95, 8.95, 12.95, 19.95, 29.95], freeFrom: 0, express: 0, flatStd: 49, flatExp: 0 },
@@ -41,16 +41,16 @@ const categories = [
 const SIZES = ['S', 'M', 'L', 'XL'];
 const P = (o) => ({ stock: 0, status: 'active', images: [], description: [], specs: {}, tiers: [], related: [], i18n: { es: {}, en: {}, fr: {} }, art: 'trike', ...o });
 const products = [
-  P({ id: 'snowtrike', slug: 'snowtrike', sku: 'ST-STD', name: 'Snowtrike', variant: 'Groc llima', category: 'trikes', price: 3700, stock: 20, weight: 16, plan3: true,
+  P({ id: 'snowtrike', slug: 'snowtrike', sku: 'ST-STD', name: 'Snowtrike', variant: 'Groc llima', category: 'trikes', price: 3199, stock: 20, weight: 17, plan3: true,
     images: ['media/shop-bike.jpg', 'media/model-main.jpg', 'media/studio.jpg'],
     short: 'La Snowtrike de descens per a la neu, de sèrie en groc llima.',
     description: ['Quadre d\'alumini fet a Catalunya, forquilla Marzocchi Dirt Jumper, cockpit FSA + Pirate i tres esquís dissenyats per a ella.'],
     specs: { Quadre: 'Alumini', Forquilla: 'Marzocchi Dirt Jumper', Cockpit: 'FSA + Pirate', Esquís: '3' } }),
-  P({ id: 'snowtrike-custom', slug: 'snowtrike-personalitzada', sku: 'ST-CUSTOM', name: 'Snowtrike personalitzada', variant: '', category: 'trikes', price: 3990, stock: 50, weight: 16, plan3: true, badge: 'A mida',
+  P({ id: 'snowtrike-custom', slug: 'snowtrike-personalitzada', sku: 'ST-CUSTOM', name: 'Snowtrike personalitzada', variant: '', category: 'trikes', price: 3647, stock: 50, weight: 17, plan3: true, badge: 'A mida',
     short: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.',
     options: {
       choices: { frame: ['Groc llima', 'Negre mat', 'Blanc', 'Taronja', 'Vermell', 'Verd bosc'], skis: ['Negre', 'Blanc', 'Groc llima'], grips: ['Negre', 'Groc llima', 'Blanc'] },
-      textExtra: 60, textMax: 12,
+      textExtra: 0, textMax: 12,
     } }),
   P({ id: 'skis-joc', slug: 'joc-de-3-esquis', sku: 'ST-SKI3', name: 'Joc de 3 esquís', category: 'recanvis', quote: true, weight: 6, images: ['media/part-skis.jpg'], short: 'El joc complet d\'esquís originals: dos de darrere i un de davant.' }),
   P({ id: 'ski', slug: 'esqui-de-recanvi', sku: 'ST-SKI1', name: 'Esquí de recanvi', category: 'recanvis', quote: true, weight: 2, images: ['media/part-ski.jpg'], short: 'Un esquí original per substituir el que s\'hagi fet malbé.' }),
@@ -83,7 +83,7 @@ const sql = [
   '-- =====================================================================',
   '',
   '-- Administradors del panell: canvia aquest correu pel vostre (i afegiu-ne més).',
-  `insert into public.admins (email) values (${q('info@snowtrike.es')}) on conflict do nothing;`,
+  `insert into public.admins (email) values (${q('marketingsnowtrike@gmail.com')}) on conflict do nothing;`,
   '',
   ...[['config', config], ['categories', categories], ['services', []], ['customParts', []], ['home', home]].map(([k, v]) =>
     `insert into public.store (key, value) values (${q(k)}, ${q(v)}::jsonb)\n  on conflict (key) do update set value = excluded.value, updated_at = now();`),

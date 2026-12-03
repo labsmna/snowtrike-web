@@ -31,7 +31,7 @@ begin
 
   -- Fre contra comandes brossa: com a molt 60 comandes noves per hora en total.
   if (select count(*) from orders where created_at > now() - interval '1 hour') >= 60 then
-    raise exception 'Ara mateix no podem acceptar més comandes. Torna-ho a provar d''aquí a una estona o escriu-nos a info@snowtrike.es.';
+    raise exception 'Ara mateix no podem acceptar més comandes. Torna-ho a provar d''aquí a una estona o escriu-nos a marketingsnowtrike@gmail.com.';
   end if;
 
   -- No es pot comprar més del que hi ha en estoc.
@@ -74,7 +74,7 @@ begin
     raise exception 'Falta el nom.';
   end if;
   if (select count(*) from quotes where created_at > now() - interval '1 hour') >= 30 then
-    raise exception 'Ara mateix no podem acceptar més sol·licituds. Escriu-nos a info@snowtrike.es.';
+    raise exception 'Ara mateix no podem acceptar més sol·licituds. Escriu-nos a marketingsnowtrike@gmail.com.';
   end if;
   return new;
 end;

@@ -97,7 +97,7 @@
         <form id="login" novalidate>
           <div class="brand">${LOGO} SNOWTRIKE</div>
           <div><h1>Administració</h1><p class="muted">Entra per gestionar la botiga.</p></div>
-          ${BE.needsEmail ? '<label class="field"><span>Correu</span><input type="email" name="email" autocomplete="username" value="info@snowtrike.es" required></label>' : ''}
+          ${BE.needsEmail ? '<label class="field"><span>Correu</span><input type="email" name="email" autocomplete="username" value="marketingsnowtrike@gmail.com" required></label>' : ''}
           <label class="field"><span>Contrasenya</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
           ${BE.needsEmail ? `<label class="remember"><input type="checkbox" name="remember" ${isApp() ? 'checked' : ''}> Recorda'm en aquest dispositiu</label>` : ''}
           <p class="error" ${message ? '' : 'hidden'}>${esc(message)}</p>
@@ -207,7 +207,7 @@
 
   // Dies d'entrega per defecte perquè els camps de Configuració surtin plens.
   function fillShipDefaults() {
-    draft.config.company = { name: "Snowtrike", nif: "", address: "", registry: "", email: "info@snowtrike.es", phone: "+34 654 11 84 02", ...(draft.config.company || {}) };
+    draft.config.company = { name: "Snowtrike SL", nif: "", address: "", registry: "", email: "marketingsnowtrike@gmail.com", phone: "+34 654 11 84 02", ...(draft.config.company || {}) };
     const s = draft.config.shipping || (draft.config.shipping = {});
     draft.config.cancel = { hours: 24, ...(draft.config.cancel || {}) };
     s.packlink = { enabled: false, marginPct: 0, marginFixed: 0, addVat: false, pickupEnabled: true, pickupCarriers: 'InPost', ...(s.packlink || {}) };

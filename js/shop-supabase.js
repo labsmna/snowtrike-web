@@ -73,6 +73,15 @@
   const STATUS = { nova: 'pending', pagada: 'paid', enviada: 'shipped', lliurada: 'shipped', 'cancel·lada': 'cancelled' };
   const METHOD = { card: 'Targeta', transfer: 'Transferència bancària', bizum: 'Bizum' };
   const cents = (n) => Math.round(Number(n || 0) * 100);
+  // El país s'escriu a mà: es converteix al nom que fa servir el càlcul d'enviament.
+  const COUNTRIES = [[/^(es|espa(ny|ñ)a|spain|espagne)?$/i, 'Espanya'], [/^(fran[cç](a|ia|e))$/i, 'França'], [/^portugal$/i, 'Portugal'], [/^(it[aà]l(ia|y)|italie)$/i, 'Itàlia'], [/^(alemanya|alemania|germany|allemagne)$/i, 'Alemanya']];
+  const country = (v) => { const t = String(v || '').trim(); const hit = COUNTRIES.find(([re]) => re.test(t)); return hit ? hit[1] : t; };
+  window.SHOP_COUNTRY = country;
+
+  async function config() {
+    const [[store], products] = await Promise.all([call('/rest/v1/store?select=value&key=eq.config'), call('/rest/v1/products?select=data&status=eq.active')]);
+    return { stripe: true, shipping: store && store.value && store.value.shipping, products: products.map((r) => r.data) };
+  }
   function view(o) {
     const c = o.customer || {};
     const [nom, ...rest] = String(c.name || '').split(' ');
@@ -82,6 +91,7 @@
       metode: METHOD[o.method] || o.method || '', email: c.email, total_cents: cents(o.total), has_quote: false,
       contact: { nom, cognoms: rest.join(' '), email: c.email, tel: c.phone }, fact, env: { same: true },
       items: (o.lines || []).map((l) => ({ name: l.name, variant: l.variant, qty: l.qty, unit_cents: cents(l.unit), plan: o.plan === '3m' ? '3 mesos sense interessos' : '' })),
+      shipping_cents: cents(o.shipping), pickup: !!(o.delivery && o.delivery.method === 'pickup'),
       invoice: o.invoice_number || o.invoice ? { number: o.invoice_number || o.invoice, issued_at: o.invoice_date || o.invoiceDate, base_cents: cents(o.total) - cents(o.vat), vat_cents: cents(o.vat), total_cents: cents(o.total) } : null,
     };
   }
@@ -95,17 +105,17 @@
     const order = await call('/rest/v1/rpc/place_order', {
       method: 'POST', token: s && s.access_token,
       body: { payload: {
-        method, shipping: 'home', plan: method === 'card' && body.items.some((x) => x.plan) ? '3m' : '',
-        customer: { name: `${body.contact.nom} ${body.contact.cognoms}`, email: body.contact.email, phone: body.contact.tel, nif: body.fact.nif, address: to.adreca, zip: to.cp, city: to.poblacio, country: to.pais === 'España' ? 'Espanya' : to.pais, lang: (window.I18N && window.I18N.lang) || 'es' },
+        method, shipping: body.delivery === 'pickup' ? 'pickup' : 'home', plan: method === 'card' && body.items.some((x) => x.plan) ? '3m' : '',
+        customer: { name: `${body.contact.nom} ${body.contact.cognoms}`, email: body.contact.email, phone: body.contact.tel, nif: body.fact.nif, address: to.adreca, zip: to.cp, city: to.poblacio, country: country(to.pais), lang: (window.I18N && window.I18N.lang) || 'es' },
         lines: body.items.map((x) => ({ id: x.sku, qty: x.qty, options: x.opts || {} })),
       } },
     });
     let pay = null;
     if (method === 'card') {
-      const res = await fetch(B.url + '/functions/v1/botiga/checkout', { method: 'POST', headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ number: order.number, returnTo: new URL('./', location.href).href }) });
-      const d = await res.json().catch(() => ({}));
-      if (res.ok && d.url) pay = d.url;
-      else if (res.status !== 404 && res.status !== 503) fail(d.error || 'No s\'ha pogut iniciar el pagament.');
+      const res = await fetch(B.url + '/functions/v1/botiga/checkout', { method: 'POST', headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ number: order.number, returnTo: new URL('./', location.href).href }) }).catch(() => null);
+      const d = res ? await res.json().catch(() => ({})) : {};
+      if (res && res.ok && d.url) pay = d.url;
+      else if (res && res.status !== 404 && res.status !== 503) fail(d.error || 'No s\'ha pogut iniciar el pagament.');
     }
     if (!pay) fetch(B.url + '/functions/v1/botiga/notify', { method: 'POST', keepalive: true, headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order.number }) }).catch(() => {});
     return { n: order.number, token: order.invoice_token || '', pay };
@@ -140,7 +150,7 @@
         if (!inv || inv.pending) fail('No hem trobat aquesta comanda.', 404);
         return { order: view(inv) };
       }
-      case 'GET /api/config': return { stripe: true };
+      case 'GET /api/config': return config();
       case 'POST /api/checkout': return checkout(body);
     }
     return fail('No trobat', 404);

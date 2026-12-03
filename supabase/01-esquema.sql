@@ -233,11 +233,11 @@ begin
       from jsonb_array_elements(coalesce(v_ship -> 'zones', '[]'::jsonb)) as z(value)
       where z.value ->> 'id' = v_zone_id and coalesce((z.value ->> 'enabled')::boolean, false);
     if v_zone is null then
-      raise exception 'De moment no enviem a aquesta adreça. Escriu-nos a info@snowtrike.es.';
+      raise exception 'De moment no enviem a aquesta adreça. Escriu-nos a marketingsnowtrike@gmail.com.';
     end if;
     select min(i) into v_idx from generate_subscripts(v_brackets, 1) as g(i) where v_kg <= v_brackets[i];
     if v_kg > 0 and v_idx is null then
-      raise exception 'La comanda pesa més de 30 kg. Escriu-nos a info@snowtrike.es.';
+      raise exception 'La comanda pesa més de 30 kg. Escriu-nos a marketingsnowtrike@gmail.com.';
     end if;
     v_base := case when v_kg > 0 then (v_zone -> 'rates' ->> (v_idx - 1))::numeric else 0 end;
     if v_method = 'express' then
@@ -287,7 +287,7 @@ begin
     raise exception 'Falten el nom o el correu.';
   end if;
   if (select count(*) from quotes where lower(email) = lower(payload ->> 'email') and created_at > now() - interval '1 hour') >= 5 then
-    raise exception 'Has enviat moltes sol·licituds seguides. Escriu-nos a info@snowtrike.es.';
+    raise exception 'Has enviat moltes sol·licituds seguides. Escriu-nos a marketingsnowtrike@gmail.com.';
   end if;
   r := 'P-' || to_char(now(), 'YYYY') || '-' || lpad(nextval('quote_seq')::text, 4, '0');
   insert into quotes (ref, name, email, service, qty, part, notes)

@@ -348,7 +348,7 @@ async function vapidKeys() {
 
 async function vapidAuth(endpoint, keys) {
   const head = b64u(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-  const claims = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:info@snowtrike.es' })));
+  const claims = b64u(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:marketingsnowtrike@gmail.com' })));
   const key = await crypto.subtle.importKey('jwk', keys.privateJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(`${head}.${claims}`));
   return `vapid t=${head}.${claims}.${b64u(sig)}, k=${keys.publicKey}`;
@@ -856,7 +856,7 @@ function campaignMail(camp, c, cfg) {
   const html = mailLayout(camp.subject, inner, { contact: '', sign: '' })
     .replace(/<tr><td style="padding:18px 32px 26px;border-top:1px solid #e5e5ea[^>]*>[\s\S]*?<\/td><\/tr>/, () => footer);
   return {
-    from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [c.email], reply_to: co.email || 'info@snowtrike.es',
+    from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [c.email], reply_to: co.email || 'marketingsnowtrike@gmail.com',
     subject: camp.subject, html, text: htmlToText(html),
     headers: { 'List-Unsubscribe': `<${SB_URL()}/functions/v1/botiga/unsubscribe?t=${c.token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   };
@@ -940,13 +940,13 @@ async function cancelOrder(req) {
   if (!order) return fail('Comanda no trobada.', 404);
   if (!admin && String(order.customer?.email || '').toLowerCase() !== String(email || '').trim().toLowerCase()) return fail('Comanda no trobada.', 404);
   if (order.status === 'cancel·lada') return json({ ok: true, already: true });
-  if (!['nova', 'pagada'].includes(order.status)) return fail('Aquesta comanda ja ha sortit i no es pot cancel·lar. Escriu-nos a info@snowtrike.es.', 409);
+  if (!['nova', 'pagada'].includes(order.status)) return fail('Aquesta comanda ja ha sortit i no es pot cancel·lar. Escriu-nos a marketingsnowtrike@gmail.com.', 409);
   if (!admin && order.status === 'pagada') {
     const cfg = await getConfig();
     const hours = Number(cfg.cancel?.hours) || 24;
     const paidAt = Date.parse(order.payment?.paidAt || order.created_at);
-    if (order.label || order.shipped_at) return fail('La comanda ja s\'està preparant per enviar. Escriu-nos a info@snowtrike.es.', 409);
-    if (Date.now() > paidAt + hours * 3600e3) return fail(`El termini per cancel·lar (${hours} h) ja ha passat. Escriu-nos a info@snowtrike.es.`, 409);
+    if (order.label || order.shipped_at) return fail('La comanda ja s\'està preparant per enviar. Escriu-nos a marketingsnowtrike@gmail.com.', 409);
+    if (Date.now() > paidAt + hours * 3600e3) return fail(`El termini per cancel·lar (${hours} h) ja ha passat. Escriu-nos a marketingsnowtrike@gmail.com.`, 409);
   }
 
   let refund = { amount: 0, manual: false };
@@ -959,7 +959,7 @@ async function cancelOrder(req) {
         refund = { amount: Number(r.amount) / 100, id: r.id, at: new Date().toISOString() };
       } catch (e) {
         console.error('refund', e);
-        if (e.stripe?.code !== 'charge_already_refunded') return fail('No s\'ha pogut fer el reemborsament a Stripe, així que la comanda no s\'ha cancel·lat. Escriu-nos a info@snowtrike.es. (' + e.message + ')', 502);
+        if (e.stripe?.code !== 'charge_already_refunded') return fail('No s\'ha pogut fer el reemborsament a Stripe, així que la comanda no s\'ha cancel·lat. Escriu-nos a marketingsnowtrike@gmail.com. (' + e.message + ')', 502);
         refund = { amount: Number(order.total), already: true };
       }
     } else {
@@ -1068,7 +1068,7 @@ async function sendMail({ to, subject, html }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [to], reply_to: 'info@snowtrike.es', subject, html, text: htmlToText(html) }),
+    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [to], reply_to: 'marketingsnowtrike@gmail.com', subject, html, text: htmlToText(html) }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
 }

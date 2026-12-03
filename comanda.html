@@ -30,13 +30,21 @@
           <h2><span class="co__n">02</span> Dades de facturació</h2>
           <div class="form form--tight" id="cFact"></div>
         </section>
-        <section class="acc__sec">
-          <h2><span class="co__n">03</span> Adreça d'enviament</h2>
+        <section class="acc__sec" id="secDel" hidden>
+          <h2><span class="co__n">03</span> Lliurament</h2>
+          <div class="plans">
+            <label class="plan"><input type="radio" name="delivery" value="home" checked><span class="plan__t">Enviament a domicili</span><span class="plan__p" id="delHome"></span></label>
+            <label class="plan"><input type="radio" name="delivery" value="pickup"><span class="plan__t"><span class="plan__name">Recollida a la botiga</span><small id="delAddr"></small></span><span class="plan__p">Gratis</span></label>
+          </div>
+          <p class="form__msg" id="delMsg" role="status"></p>
+        </section>
+        <section class="acc__sec" id="secEnv">
+          <h2><span class="co__n">04</span> Adreça d'enviament</h2>
           <label class="check"><input type="checkbox" id="cSame" checked> <span>La mateixa que la de facturació</span></label>
           <div class="form form--tight" id="cEnv" hidden></div>
         </section>
         <section class="acc__sec">
-          <h2><span class="co__n">04</span> Pagament</h2>
+          <h2><span class="co__n">05</span> Pagament</h2>
           <div class="plans">
             <label class="plan"><input type="radio" name="metode" value="Targeta" checked><span class="plan__t">Targeta</span></label>
             <label class="plan"><input type="radio" name="metode" value="Transferència bancària"><span class="plan__t">Transferència bancària</span></label>
@@ -76,6 +84,7 @@
 <script src="common.js"></script>
 <script src="js/config.js"></script>
 <script src="js/shop-supabase.js"></script>
+<script src="js/shipping.js"></script>
 <script src="account.js"></script>
 <script>
 /* Snowtrike · finalitzar la comanda */
@@ -84,15 +93,39 @@
   const q = new URLSearchParams(location.search);
   let user = null, cfg = { stripe: false };
 
+  /* Enviament: mateix càlcul (js/shipping.js) que fa la base de dades, que és qui cobra. */
+  function delivery(items) {
+    if (!cfg.shipping) return null;
+    const f = $('#coForm'), pre = $('#cSame').checked ? 'f' : 'e';
+    const val = (k) => { const el = f.querySelector('#' + pre + '-' + k); return el ? el.value.trim() : ''; };
+    const lines = items.map((x) => ({ product: cfg.products.find((p) => p.id === x.sku) || {}, qty: x.qty, total: (x.price || 0) * x.qty }));
+    const quote = window.SnowtrikeShipping.quote(cfg.shipping, lines, { country: window.SHOP_COUNTRY(val('pais')), zip: val('cp') });
+    const home = quote.options.find((o) => o.id === 'home');
+    const pickup = f.delivery.value === 'pickup';
+    return { pickup, home, price: pickup ? 0 : home ? home.price : null };
+  }
+  function showDelivery(d) {
+    $('#secDel').hidden = !d;
+    if (!d) return;
+    $('#delHome').textContent = d.home ? money(d.home.price) : 'A confirmar';
+    $('#delAddr').textContent = (cfg.shipping.pickup && cfg.shipping.pickup.address) || '';
+    $('#delMsg').textContent = d.price == null ? 'No podem calcular l\'enviament a aquesta adreça. Escriu-nos o recull-la a la botiga.' : '';
+    $('#secEnv').hidden = d.pickup;
+  }
+
   function summary() {
-    const items = A.cartItems(), t = A.totals(items);
+    const items = A.cartItems(), t = A.totals(items), d = delivery(items);
+    showDelivery(d);
+    const total = t.total + ((d && d.price) || 0);
+    const quota = t.plan ? Math.round(total / 3 * 100) / 100 : 0;
+    const shipText = !d || d.price == null ? 'A confirmar' : d.price ? money(d.price) : 'Gratis';
     $('#coSum').innerHTML = '<h2>Resum</h2>' + (items.length
       ? '<ul class="co__items">' + items.map((x) => '<li><div class="cart__thumb">' + (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '') + '</div>'
         + '<div><p class="co__iname">' + esc(x.name) + '</p><p class="co__imeta">' + (x.variant ? '<span>' + esc(x.variant) + '</span> · ' : '') + '<span>' + x.qty + '</span> ×' + (x.plan ? ' · <span>' + esc(x.plan) + '</span>' : '') + '</p></div>'
         + '<span class="co__iprice">' + (x.price ? money(x.price * x.qty) : '<span>A consultar</span>') + '</span></li>').join('') + '</ul>'
-        + '<dl class="co__tot"><div><dt>Subtotal</dt><dd>' + money(t.total) + '</dd></div><div><dt>Enviament</dt><dd>A confirmar</dd></div>'
-        + '<div class="co__grand"><dt>Total</dt><dd>' + money(t.total) + '</dd></div>'
-        + (t.plan ? '<div class="co__today"><dt>Avui pagues</dt><dd>' + money(t.today) + '</dd></div><div class="co__later"><dt>Després, 2 quotes de</dt><dd>' + money(t.quota) + '</dd></div>' : '') + '</dl>'
+        + '<dl class="co__tot"><div><dt>Subtotal</dt><dd>' + money(t.total) + '</dd></div><div><dt>Enviament</dt><dd>' + shipText + '</dd></div>'
+        + '<div class="co__grand"><dt>Total</dt><dd>' + money(total) + '</dd></div>'
+        + (t.plan ? '<div class="co__today"><dt>Avui pagues</dt><dd>' + money(total - 2 * quota) + '</dd></div><div class="co__later"><dt>Després, 2 quotes de</dt><dd>' + money(quota) + '</dd></div>' : '') + '</dl>'
         + '<p class="co__note">Preus amb IVA inclòs.</p>' + (t.pending ? '<p class="co__note">Els productes amb preu a consultar te\'ls confirmem per correu abans de cobrar-los.</p>' : '')
       : '<p class="acc__empty">La cistella és buida.</p><a class="pill pill--small" href="botiga.html">Ves a la botiga</a>');
     $('#coForm').hidden = !items.length;
@@ -123,19 +156,25 @@
     scrollTo(0, 0);
   }
 
-  $('#cSame').addEventListener('change', (e) => { $('#cEnv').hidden = e.target.checked; });
+  $('#cSame').addEventListener('change', (e) => { $('#cEnv').hidden = e.target.checked; summary(); });
   $('#cSave').addEventListener('change', (e) => { $('#cPassRow').hidden = !e.target.checked; });
-  $('#coForm').addEventListener('change', (e) => { if (e.target.name === 'metode') payNote(); });
+  $('#coForm').addEventListener('change', (e) => {
+    if (e.target.name === 'metode') payNote();
+    if (e.target.name === 'delivery' || /-(cp|pais)$/.test(e.target.id)) summary();
+  });
   $('#coForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, btn = f.querySelector('[type=submit]');
+    if (f.delivery.value === 'pickup') $('#cEnv').hidden = true;
     if (!A.check(f)) { $('#coMsg').textContent = 'Revisa els camps marcats.'; return; }
-    const same = $('#cSame').checked;
+    const d = delivery(A.cartItems());
+    if (d && d.price == null) { $('#coMsg').textContent = $('#delMsg').textContent; return; }
+    const same = $('#cSame').checked || !!(d && d.pickup);
     btn.disabled = true; $('#coMsg').textContent = '';
     try {
       const r = await A.api('/api/checkout', 'POST', {
         items: A.toServer(A.cartItems()), contact: A.values(f, 'contact', 'k'), fact: A.values(f, 'fact', 'f'),
-        env: same ? { same: true } : { same: false, ...A.values(f, 'env', 'e') }, metode: f.metode.value,
+        env: same ? { same: true } : { same: false, ...A.values(f, 'env', 'e') }, metode: f.metode.value, delivery: d && d.pickup ? 'pickup' : 'home',
         createAccount: !user && $('#cSave').checked, password: $('#c-pass').value,
       });
       if (r.pay) { location.href = r.pay; return; }
@@ -148,7 +187,7 @@
     if (q.get('ok')) return showDone(q.get('ok'), q.get('t') || '', true);
     if (q.get('cancel')) $('#coMsg').textContent = 'El pagament s\'ha cancel·lat. Pots tornar-ho a provar.';
     try { [user, cfg] = await Promise.all([A.me(), A.api('/api/config')]); } catch (e) { $('#coMsg').textContent = e.message; }
-    summary(); form(); payNote();
+    form(); summary(); payNote();
   })();
 }
 </script>

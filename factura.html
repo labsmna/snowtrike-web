@@ -42,7 +42,7 @@
     const plans = [...new Set(o.items.map((x) => x.plan).filter(Boolean))];
     const base = inv ? inv.base_cents : Math.round(o.total_cents / 1.21), vat = inv ? inv.vat_cents : o.total_cents - base;
     $('#inv').innerHTML =
-      '<header class="inv__top"><div><p class="inv__logo">Snowtrike</p><p class="inv__muted">Sant Salvador de Guardiola, Barcelona</p><p class="inv__muted"><span>NIF: pendent de confirmar</span></p></div>'
+      '<header class="inv__top"><div><p class="inv__logo">Snowtrike</p><p class="inv__muted">Snowtrike SL</p><p class="inv__muted">marketingsnowtrike@gmail.com · +34 654 11 84 02</p><p class="inv__muted">Sant Salvador de Guardiola, Barcelona</p><p class="inv__muted"><span>NIF: pendent de confirmar</span></p></div>'
       + '<div class="inv__meta"><h1>' + (inv ? 'Factura' : 'Factura proforma') + '</h1>'
       + '<p><span>Núm.</span> <strong>' + esc(inv ? inv.number : o.n) + '</strong></p>' + (inv ? '<p><span>Comanda</span> <strong>' + esc(o.n) + '</strong></p>' : '')
       + '<p><span>Data</span> <strong>' + A.fmtDate(inv ? inv.issued_at : o.date) + '</strong></p><p><span>Estat</span> <strong>' + A.STATUS[o.status] + '</strong></p></div></header>'
@@ -51,6 +51,8 @@
       + '<table class="inv__table"><thead><tr><th>Concepte</th><th>Quantitat</th><th>Preu</th><th>Import</th></tr></thead><tbody>'
       + o.items.map((x) => '<tr><td><span>' + esc(x.name) + '</span>' + (x.variant ? ' · <span>' + esc(x.variant) + '</span>' : '') + '</td><td>' + x.qty + '</td>'
         + '<td>' + (x.unit_cents != null ? eur(x.unit_cents) : '<span>A consultar</span>') + '</td><td>' + (x.unit_cents != null ? eur(x.unit_cents * x.qty) : '<span>A consultar</span>') + '</td></tr>').join('')
+      + (o.shipping_cents ? '<tr><td><span>Enviament</span></td><td>1</td><td>' + eur(o.shipping_cents) + '</td><td>' + eur(o.shipping_cents) + '</td></tr>' : '')
+      + (o.pickup ? '<tr><td><span>Recollida a la botiga</span></td><td>1</td><td>' + eur(0) + '</td><td>' + eur(0) + '</td></tr>' : '')
       + '</tbody></table><dl class="inv__tot"><div><dt>Base imposable</dt><dd>' + eur(base) + '</dd></div><div><dt>IVA (21%)</dt><dd>' + eur(vat) + '</dd></div>'
       + '<div class="inv__grand"><dt>Total</dt><dd>' + eur(o.total_cents) + '</dd></div></dl>'
       + '<p class="inv__pay"><span>Forma de pagament</span>: <span>' + esc(o.metode) + '</span>' + (plans.length ? ' · <span>' + esc(plans[0]) + '</span> (<span>3 × </span>' + money(t.quota) + ')' : '') + '</p>'

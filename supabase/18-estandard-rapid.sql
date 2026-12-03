@@ -113,7 +113,7 @@ begin
       raise exception 'Aquesta opció d''enviament no està disponible.';
     end if;
     if v_oversize then
-      raise exception 'Aquesta comanda es prepara per agència: escriu-nos a info@snowtrike.es.';
+      raise exception 'Aquesta comanda es prepara per agència: escriu-nos a marketingsnowtrike@gmail.com.';
     end if;
     if coalesce(payload ->> 'quote', '') !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
       raise exception 'Tria un transportista.';
@@ -146,7 +146,7 @@ begin
       from jsonb_array_elements(coalesce(v_ship -> 'zones', '[]'::jsonb)) as z(value)
       where z.value ->> 'id' = v_zone_id and coalesce((z.value ->> 'enabled')::boolean, false);
     if v_zone is null then
-      raise exception 'De moment no enviem a aquesta adreça. Escriu-nos a info@snowtrike.es.';
+      raise exception 'De moment no enviem a aquesta adreça. Escriu-nos a marketingsnowtrike@gmail.com.';
     end if;
     -- Preu propi de l'enviament estàndard i ràpid (mateixa regla que js/shipping.js, flatFor).
     v_flat_cfg := coalesce(v_ship -> 'flat', '{}'::jsonb);
@@ -174,7 +174,7 @@ begin
     else
       select min(i) into v_idx from generate_subscripts(v_brackets, 1) as g(i) where v_kg <= v_brackets[i];
       if v_kg > 0 and v_idx is null then
-        raise exception 'La comanda pesa més de 30 kg. Escriu-nos a info@snowtrike.es.';
+        raise exception 'La comanda pesa més de 30 kg. Escriu-nos a marketingsnowtrike@gmail.com.';
       end if;
       v_base := case when v_kg > 0 then (v_zone -> 'rates' ->> (v_idx - 1))::numeric else 0 end;
       if v_method = 'express' then

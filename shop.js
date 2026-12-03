@@ -38,8 +38,8 @@
   /* Catàleg (preus pendents de la marca) */
   const SIZES = ['S', 'M', 'L', 'XL'];
   const P = [
-    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3700, img: 'media/shop-bike.jpg', desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.', buy: 'std' },
-    { id: 'snowtrike-custom', cat: 'trikes', sub: 'Personalitzada', name: 'Snowtrike personalitzada', price: 3990, from: true, art: 'custom', tag: 'A mida', desc: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.', buy: 'custom' },
+    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3199, img: 'media/shop-bike.jpg', desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.', buy: 'std' },
+    { id: 'snowtrike-custom', cat: 'trikes', sub: 'Personalitzada', name: 'Snowtrike personalitzada', price: 3647, art: 'custom', tag: 'A mida', desc: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.', buy: 'custom' },
     { id: 'skis-joc', cat: 'recanvis', sub: 'Esquís', name: 'Joc de 3 esquís', img: 'media/part-skis.jpg', desc: 'El joc complet d\'esquís originals: dos de darrere i un de davant.' },
     { id: 'ski', cat: 'recanvis', sub: 'Esquís', name: 'Esquí de recanvi', img: 'media/part-ski.jpg', desc: 'Un esquí original per substituir el que s\'hagi fet malbé.' },
     { id: 'forquilla', cat: 'recanvis', sub: 'Suspensió', name: 'Forquilla Marzocchi Dirt Jumper', img: 'media/part-fork.jpg', desc: 'La mateixa forquilla que porta la Snowtrike de sèrie.' },
@@ -107,7 +107,7 @@
     thumbs.forEach((t) => t.classList.toggle('is-active', t.dataset.src === src));
   }
   /* Model: estàndard o personalitzat (preus provisionals) */
-  let BASE = 3700, CUSTOM = 3990, TEXT = 60; // per defecte; manen els del panell
+  let BASE = 3199, CUSTOM = 3647, TEXT = 0; // per defecte; manen els del panell
   const val = (n) => $(`input[name="${n}"]:checked`);
   const cfg = () => ({ frame: val('frame').dataset.c, skis: val('skis').dataset.c, grips: val('grips').dataset.c, text: $('#cText').value.trim().toUpperCase() });
   const isCustom = () => val('model').value === 'custom';
@@ -161,7 +161,6 @@
       });
       setPrice($('input[name="model"][value="std"]').closest('.plan').querySelector('[data-price]'), BASE);
       setPrice($('input[name="model"][value="custom"]').closest('.plan').querySelector('[data-price]'), CUSTOM);
-      setPrice($('.custom__plus [data-price]'), TEXT);
       update();
     } catch (e) { /* demo sense servidor */ }
   })();

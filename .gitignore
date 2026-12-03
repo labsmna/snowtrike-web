@@ -4,3 +4,5 @@ node_modules/
 media/raw/
 media/video/b2b.mp4
 *.log
+
+dist/

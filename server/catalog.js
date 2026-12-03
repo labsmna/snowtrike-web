@@ -7,8 +7,8 @@ const SKIS = ['Negre', 'Blanc', 'Groc llima'];
 const GRIPS = ['Negre', 'Groc llima', 'Blanc'];
 
 const PRODUCTS = {
-  'snowtrike': { name: 'Snowtrike', price: 370000, plan: true },
-  'snowtrike-custom': { name: 'Snowtrike personalitzada', price: 399000, textExtra: 6000, plan: true, custom: true },
+  'snowtrike': { name: 'Snowtrike', price: 319900, plan: true },
+  'snowtrike-custom': { name: 'Snowtrike personalitzada', price: 364700, textExtra: 0, plan: true, custom: true },
   'skis-joc': { name: 'Joc de 3 esquís', price: null },
   'ski': { name: 'Esquí de recanvi', price: null },
   'forquilla': { name: 'Forquilla Marzocchi Dirt Jumper', price: null },

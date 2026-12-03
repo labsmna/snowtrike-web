@@ -5,6 +5,14 @@ window.I18N = (function () {
   const LANGS = ['ca', 'es', 'en', 'fr'];
   // [català, castellà, anglès]
   const T = [
+    ["Lliurament","Entrega","Delivery"],
+    ["Enviament a domicili","Envío a domicilio","Home delivery"],
+    ["Recollida a la botiga","Recogida en tienda","Store pick-up"],
+    ["Gratis","Gratis","Free"],
+    ["No podem calcular l'enviament a aquesta adreça. Escriu-nos o recull-la a la botiga.","No podemos calcular el envío a esta dirección. Escríbenos o recógela en la tienda.","We can't calculate shipping to this address. Write to us or pick it up at the store."],
+    ["Comanda preparada en un màxim de 7 dies","Pedido preparado en un máximo de 7 días","Order ready within 7 days at most"],
+    ["Preu amb IVA inclòs","Precio con IVA incluido","Price includes VAT"],
+    ["Te la fabriquem a mida, amb els colors i el text inclosos.","Te la fabricamos a medida, con los colores y el texto incluidos.","Built to order, with colours and text included."],
     // Barra, menú i peu
     ['Temporada 2026/27 · Comandes confirmades per WhatsApp ·', 'Temporada 2026/27 · Pedidos confirmados por WhatsApp ·', 'Season 2026/27 · Orders confirmed via WhatsApp ·'],
     ['Reserva una jornada de prova', 'Reserva un día de prueba', 'Book a test day'],
@@ -454,6 +462,14 @@ window.I18N = (function () {
 
   // Francès: [català, francès]
   const FR = [
+    ["Lliurament","Livraison"],
+    ["Enviament a domicili","Livraison à domicile"],
+    ["Recollida a la botiga","Retrait en boutique"],
+    ["Gratis","Gratuit"],
+    ["No podem calcular l'enviament a aquesta adreça. Escriu-nos o recull-la a la botiga.","Nous ne pouvons pas calculer la livraison à cette adresse. Écrivez-nous ou retirez-le en boutique."],
+    ["Comanda preparada en un màxim de 7 dies","Commande préparée en 7 jours maximum"],
+    ["Preu amb IVA inclòs","Prix TVA comprise"],
+    ["Te la fabriquem a mida, amb els colors i el text inclosos.","Fabriqué sur mesure, couleurs et texte inclus."],
     ['Temporada 2026/27 · Comandes confirmades per WhatsApp ·', 'Saison 2026/27 · Commandes confirmées par WhatsApp ·'],
     ['Reserva una jornada de prova', 'Réservez une journée d’essai'],
     ['La Snowtrike', 'Le Snowtrike'], ['Botiga', 'Boutique'], ['Prova', 'Essai'], ['Contacte', 'Contact'], ['Cistella', 'Panier'],
