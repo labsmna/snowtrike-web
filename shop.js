@@ -38,11 +38,11 @@
   /* Catàleg (preus pendents de la marca) */
   const SIZES = ['S', 'M', 'L', 'XL'];
   const P = [
-    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3199, img: 'media/shop-bike.jpg', desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.', buy: 'std' },
+    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3199, img: 'media/shop-bike.jpg', desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla DVO Onyx 36 D1.', buy: 'std' },
     { id: 'snowtrike-custom', cat: 'trikes', sub: 'Personalitzada', name: 'Snowtrike personalitzada', price: 3647, art: 'custom', tag: 'A mida', desc: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.', buy: 'custom' },
     { id: 'skis-joc', cat: 'recanvis', sub: 'Esquís', name: 'Joc de 3 esquís', img: 'media/part-skis.jpg', desc: 'El joc complet d\'esquís originals: dos de darrere i un de davant.' },
     { id: 'ski', cat: 'recanvis', sub: 'Esquís', name: 'Esquí de recanvi', img: 'media/part-ski.jpg', desc: 'Un esquí original per substituir el que s\'hagi fet malbé.' },
-    { id: 'forquilla', cat: 'recanvis', sub: 'Suspensió', name: 'Forquilla Marzocchi Dirt Jumper', img: 'media/part-fork.jpg', desc: 'La mateixa forquilla que porta la Snowtrike de sèrie.' },
+    { id: 'forquilla', cat: 'recanvis', sub: 'Suspensió', name: 'Forquilla DVO Onyx 36 D1', img: 'media/part-fork.jpg', desc: 'La mateixa forquilla que porta la Snowtrike de sèrie.' },
     { id: 'cockpit', cat: 'recanvis', sub: 'Cockpit', name: 'Cockpit FSA + Pirate', img: 'media/part-cockpit.jpg', desc: 'Manillar i potència del muntatge original.' },
     { id: 'dessuadora', cat: 'lifestyle', sub: 'Dessuadores', name: 'Dessuadora Winter Riders', art: 'hoodie', tag: 'Nou', sizes: SIZES, desc: 'Dessuadora negra amb caputxa, logotip en groc llima a l\'esquena i al pit.' },
     { id: 'samarreta', cat: 'lifestyle', sub: 'Samarretes', name: 'Samarreta Snowtrike', art: 'tee', bg: '#1a1a1a', sizes: SIZES, desc: 'Samarreta blanca de cotó amb el logotip al pit.' },

@@ -11,7 +11,7 @@ const PRODUCTS = {
   'snowtrike-custom': { name: 'Snowtrike personalitzada', price: 364700, textExtra: 0, plan: true, custom: true },
   'skis-joc': { name: 'Joc de 3 esquís', price: null },
   'ski': { name: 'Esquí de recanvi', price: null },
-  'forquilla': { name: 'Forquilla Marzocchi Dirt Jumper', price: null },
+  'forquilla': { name: 'Forquilla DVO Onyx 36 D1', price: null },
   'cockpit': { name: 'Cockpit FSA + Pirate', price: null },
   'dessuadora': { name: 'Dessuadora Winter Riders', price: null, sizes: SIZES },
   'samarreta': { name: 'Samarreta Snowtrike', price: null, sizes: SIZES },
