@@ -4,7 +4,7 @@
 // · El panell, la base de dades i les funcions no es desen mai a la memòria cau.
 // Rutes relatives: funciona igual a l'arrel d'un domini que dins d'una carpeta (GitHub Pages).
 // PUJA EL NÚMERO DE CACHE A CADA CANVI DE CODI, o els mòbils continuaran amb la versió vella.
-const CACHE = 'snowtrike-v12';
+const CACHE = 'snowtrike-v16';
 const SCOPE = new URL(self.registration.scope);
 const at = (p) => new URL(p, SCOPE).href;
 const SHELL = ['./', 'index.html', 'style.css', 'i18n.js', 'common.js', 'main.js', 'marca/favicon.svg', 'marca/icon-192.png'].map(at);

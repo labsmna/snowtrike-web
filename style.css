@@ -292,24 +292,27 @@ body.is-scrolled .nav{top:0;background:rgba(0,0,0,.82);backdrop-filter:blur(14px
 /* ---------- Botiga ---------- */
 .tabs{position:sticky;top:var(--nav-h,72px);z-index:20;background:rgba(0,0,0,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:0 var(--pad)}
 .tabs__main{display:flex;gap:clamp(18px,3vw,40px);overflow-x:auto;scrollbar-width:none}
-.tabs__main a{position:relative;padding:20px 0 18px;font-family:var(--display);text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--mute);white-space:nowrap;transition:color .3s}
+.tabs__main a{position:relative;padding:24px 0 20px;font-family:var(--display);text-transform:uppercase;font-size:12px;letter-spacing:.08em;color:var(--mute);white-space:nowrap;transition:color .3s}
 .tabs__main a:hover,.tabs__main a.is-active{color:#fff}
 .tabs__main a.is-active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--lime)}
-.tabs__subs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs__subs:not(:empty){padding:0 0 16px}
+.tabs__subs{display:flex;gap:10px;flex-wrap:wrap}
+.tabs__subs:not(:empty){padding:18px 0 22px}
+.tabs__subs .filter{height:38px;padding:0 20px;font-size:11px}
 .shop{padding:56px 0 0}
 .shop .buy{padding-top:0}
-.catalog{padding:clamp(70px,9vw,120px) var(--pad) 0}
-.catalog__head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.catalog{padding:clamp(48px,5.5vw,80px) var(--pad) 0}
+.catalog__head h2{font-size:clamp(22px,2.4vw,34px);letter-spacing:.04em}
+.shop:not([hidden]) + .catalog{padding-top:clamp(64px,7vw,100px)}
+.catalog__head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:36px}
 .catalog__count{font-size:13px;color:var(--mute)}
-.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 16px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:48px 24px}
 .product{position:relative}
 .product[hidden]{display:none}
 .product__open{display:block;width:100%;text-align:left}
 .product__media{position:relative;aspect-ratio:1/1;border-radius:6px;background:var(--panel)}
 .product__media img,.product__media svg{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .product:hover .product__media img,.product:hover .product__media svg{transform:scale(1.05)}
-.product__body{display:grid;gap:6px;padding:16px 52px 0 2px}
+.product__body{display:grid;gap:8px;padding:20px 52px 0 2px}
 .product__name{font-family:var(--display);text-transform:uppercase;font-size:13px;letter-spacing:.04em;line-height:1.4}
 .product .part__add{bottom:auto;top:calc(100% - 52px);right:2px}
 .product .badge{top:14px;left:14px}
@@ -613,7 +616,7 @@ video[data-bg]{display:block;width:100%;height:100%;object-fit:cover;background:
 .inv__tot dd{color:#111}
 .inv__grand{border-top:1px solid #111;padding-top:10px;font-weight:600}
 .inv__grand dt,.inv__grand dd{color:#111;font-size:16px}
-@media (max-width:1080px){.co{grid-template-columns:1fr}.co__sum{position:static}}
+@media (max-width:1080px){.co{grid-template-columns:1fr}.co__sum{position:static;order:-1}}
 @media (max-width:860px){
   .acc__auth,.acc__panel,.inv__parties{grid-template-columns:1fr}
   .acc__nav{position:static;grid-auto-flow:column;overflow-x:auto}
@@ -777,3 +780,28 @@ html,body{overflow-x:clip}
 .buy__fin{color:var(--mute)}
 .buy__fin [data-third]{color:#fff}
 .buy__thumb-preview{display:grid;place-items:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);background:#111}
+
+/* ---------- Mòbil: ajustos finals ---------- */
+@media (max-width:560px){
+  /* Portada: les tres escenes en una sola fila */
+  .hero .pills{flex-wrap:nowrap;gap:8px}
+  .hero .pill{padding:0 14px;font-size:11px;height:40px;flex:1 1 0}
+  /* Rajoles de la botiga: noms que hi càpiguen */
+  .tile__txt{left:16px;right:16px;bottom:16px}
+  .tiles .tile__name{font-size:15px;letter-spacing:.02em}
+  .tiles .tile--big .tile__name,.tiles .tile--wide .tile__name{font-size:24px}
+  /* Graella de productes: el botó + sobre la foto, el text a sota amb tot l'ample */
+  .product{container-type:inline-size}
+  .product__body{padding:12px 2px 0;gap:5px}
+  .product .part__add{top:calc(100cqw - 48px);right:8px;width:38px;height:38px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .pgrid .part__cat{letter-spacing:.08em;font-size:clamp(8.5px,2.5vw,9.5px);line-height:1.5}
+  .pgrid .part__price{line-height:1.45}
+  .pgrid .p-month{display:block}
+  .product__name{font-size:clamp(10.5px,3vw,12px);line-height:1.35}
+  /* Peu: la paraula gran sencera */
+  .foot__word{font-size:9.6vw}
+  /* Nom del producte: que "Personalitzada" no es parteixi */
+  .buy__name{font-size:min(26px,6.6vw)}
+  /* Fitxa ràpida: botó de tancar visible sobre la foto */
+  .qv__x{top:12px;right:12px;padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff}
+}
