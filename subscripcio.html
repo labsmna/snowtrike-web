@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscripció – Snowtrike</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="subscription">
+
+<main id="top" class="acc">
+  <header class="acc__head">
+    <p class="crumbs"><a href="index.html">Inici</a> / Novetats</p>
+    <h1 id="subTitle">Novetats de Snowtrike</h1>
+  </header>
+  <section class="acc__box trk" id="subBox">
+    <p class="acc__lead" id="subMsg" role="status">Un moment…</p>
+    <div class="pills" id="subActions" hidden></div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="js/config.js"></script>
+<script>
+/* Snowtrike · confirmar la subscripció (?confirma=token) o donar-se de baixa (?baixa=token) */
+{
+  const B = window.SNOWTRIKE_BACKEND || {};
+  const q = new URLSearchParams(location.search);
+  const $ = (s) => document.querySelector(s);
+  const say = (title, msg, actions) => {
+    $('#subTitle').textContent = title; $('#subMsg').textContent = msg;
+    $('#subActions').hidden = !actions; if (actions) $('#subActions').innerHTML = actions;
+  };
+  async function call(route, token) {
+    const res = await fetch(B.url + '/functions/v1/botiga/' + route, { method: 'POST', headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.error) || 'No s\'ha pogut completar. Torna-ho a provar més tard.');
+  }
+  const shop = '<a class="pill" href="botiga.html">Ves a la botiga</a>';
+  (async () => {
+    const confirmTok = q.get('confirma'), outTok = q.get('baixa');
+    if (B.type !== 'supabase' || (!confirmTok && !outTok)) { say('Novetats de Snowtrike', 'Aquest enllaç no és vàlid. Fes servir el del correu que t\'hem enviat.', shop); return; }
+    try {
+      if (confirmTok) {
+        await call('confirm', confirmTok);
+        say('Subscripció confirmada', 'Gràcies! A partir d\'ara rebràs les novetats de Snowtrike. Et pots donar de baixa quan vulguis des de qualsevol correu.', shop);
+      } else {
+        await call('unsubscribe', outTok);
+        say('T\'has donat de baixa', 'Ja no rebràs més correus de novetats. Els correus de les teves comandes sí que els continuaràs rebent.', '<button class="pill pill--ghost" type="button" id="undo">M\'he equivocat, torna\'m a subscriure</button>');
+        $('#undo').addEventListener('click', async () => {
+          try { await call('confirm', outTok); say('Subscripció confirmada', 'Tornaràs a rebre les novetats de Snowtrike.', shop); }
+          catch (e) { $('#subMsg').textContent = e.message; }
+        });
+      }
+    } catch (e) { say('Novetats de Snowtrike', e.message, shop); }
+  })();
+}
+</script>
+</body>
+</html>

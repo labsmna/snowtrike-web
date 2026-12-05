@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Segueix la teva comanda – Snowtrike</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&family=Inter+Tight:wght@300;400;500&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="tracking">
+
+<main id="top" class="acc">
+  <header class="acc__head">
+    <p class="crumbs"><a href="index.html">Inici</a> / Seguiment</p>
+    <h1>Segueix la teva comanda</h1>
+  </header>
+  <div class="trk">
+    <form class="acc__box" id="trkForm" novalidate>
+      <p class="acc__lead">Escriu el número de comanda i el correu amb què la vas fer.</p>
+      <div class="field"><label for="t-n">Número de comanda</label><input id="t-n" required maxlength="30" autocomplete="off" placeholder="ST-2026-0001"></div>
+      <div class="field"><label for="t-e">Correu electrònic</label><input id="t-e" type="email" required autocomplete="email"></div>
+      <button class="pill pill--block" type="submit">Consulta</button>
+      <p class="form__msg" id="trkMsg" role="status"></p>
+    </form>
+    <section class="acc__box" id="trkOut" hidden></section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="js/config.js"></script>
+<script>
+/* Snowtrike · seguiment i cancel·lació d'una comanda (enllaç dels correus: seguiment.html?n=ST-…) */
+{
+  const B = window.SNOWTRIKE_BACKEND || {};
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB', fr: 'fr-FR' };
+  const date = (s) => (s ? new Date(s).toLocaleDateString(LOC[(window.I18N && window.I18N.lang) || 'es'], { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const when = (s) => (s ? new Date(s).toLocaleString(LOC[(window.I18N && window.I18N.lang) || 'es'], { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+  const STEPS = [['nova', 'Rebuda'], ['pagada', 'Pagada'], ['enviada', 'Enviada'], ['lliurada', 'Lliurada']];
+  let last = null, email = '';
+
+  async function call(path, body) {
+    const res = await fetch(B.url + path, { method: 'POST', headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && (data.error || data.message)) || 'No s\'ha pogut connectar. Torna-ho a provar.');
+    return data;
+  }
+
+  function render() {
+    const o = last; if (!o) return;
+    const out = $('#trkOut'); out.hidden = false;
+    if (o.status === 'cancel·lada') {
+      out.innerHTML = '<p class="eyebrow">Comanda <span translate="no">' + esc(o.number) + '</span></p><h2>Comanda cancel·lada</h2>'
+        + (o.cancelledAt ? '<p class="acc__lead"><span>Cancel·lada el</span> ' + date(o.cancelledAt) + '.</p>' : '')
+        + (o.refunded ? '<p class="acc__lead"><span>T\'hem retornat</span> ' + window.SNOWTRIKE_MONEY(o.refunded) + '.</p>' : '');
+      return;
+    }
+    const pickup = o.method === 'pickup';
+    const at = { nova: o.createdAt, enviada: o.shippedAt, lliurada: o.deliveredAt };
+    const idx = STEPS.findIndex(([k]) => k === o.status);
+    out.innerHTML = '<p class="eyebrow">Comanda <span translate="no">' + esc(o.number) + '</span></p>'
+      + '<h2>' + STEPS[Math.max(0, idx)][1] + '</h2>'
+      + '<ol class="trk__steps">' + STEPS.map(([k, label], i) => '<li class="' + (i <= idx ? 'is-done' : '') + '"><span>' + (pickup && k === 'enviada' ? 'A punt per recollir' : pickup && k === 'lliurada' ? 'Recollida' : label) + '</span>' + (i <= idx && at[k] ? '<small>' + date(at[k]) + '</small>' : '') + '</li>').join('') + '</ol>'
+      + (o.status === 'nova' ? '<p class="acc__lead">Encara no hem rebut el pagament.</p>' : '')
+      + (o.status === 'pagada' ? '<p class="acc__lead">' + (pickup ? 'Te l\'estem preparant. T\'avisarem quan la puguis recollir a la botiga.' : 'Te l\'estem preparant. La comanda surt en un màxim de 7 dies.') + '</p>' : '')
+      + (o.tracking ? '<p><span>Transportista</span>: <strong>' + esc(o.carrier) + '</strong> · <span>Número de seguiment</span>: <strong translate="no">' + esc(o.tracking) + '</strong></p>' : '')
+      + (o.trackingUrl ? '<a class="pill pill--small" href="' + esc(o.trackingUrl) + '" target="_blank" rel="noopener">Segueix el paquet</a>' : '')
+      + (o.cancellable ? '<div class="trk__cancel"><p class="acc__lead">' + (o.cancelUntil ? '<span>Pots cancel·lar-la fins al</span> ' + when(o.cancelUntil) + '.' : 'Encara la pots cancel·lar.') + '</p>'
+        + '<button class="pill pill--ghost pill--small" type="button" id="trkCancel">Cancel·la la comanda</button><p class="form__msg" id="cancelMsg" role="status"></p></div>' : '');
+  }
+
+  async function lookup(n, e) {
+    $('#trkMsg').textContent = '';
+    if (B.type !== 'supabase') { $('#trkMsg').textContent = 'El seguiment només funciona amb la botiga en línia.'; return; }
+    try {
+      last = await call('/rest/v1/rpc/track_order', { p_number: n, p_email: e });
+      email = e;
+      if (!last) { $('#trkOut').hidden = true; $('#trkMsg').textContent = 'No hem trobat cap comanda amb aquest número i aquest correu.'; return; }
+      render();
+    } catch (err) { $('#trkMsg').textContent = err.message; }
+  }
+
+  window.SNOWTRIKE_MONEY = (n) => new Intl.NumberFormat(LOC[(window.I18N && window.I18N.lang) || 'es'], { style: 'currency', currency: 'EUR' }).format(n);
+  $('#trkForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = $('#t-n').value.trim().toUpperCase(), m = $('#t-e').value.trim();
+    if (!n || !/^\S+@\S+\.\S+$/.test(m)) { $('#trkMsg').textContent = 'Revisa el número i el correu.'; return; }
+    lookup(n, m);
+  });
+  $('#trkOut').addEventListener('click', async (e) => {
+    if (e.target.id !== 'trkCancel') return;
+    if (!confirm(window.I18N ? window.I18N.t('Segur que vols cancel·lar la comanda?') : 'Segur que vols cancel·lar la comanda?')) return;
+    e.target.disabled = true;
+    try {
+      const r = await call('/functions/v1/botiga/cancel', { number: last.number, email });
+      await lookup(last.number, email);
+      if (r.manual) $('#trkOut').insertAdjacentHTML('beforeend', '<p class="acc__lead">Et retornarem els diners per transferència en uns dies.</p>');
+    } catch (err) { $('#cancelMsg').textContent = err.message; e.target.disabled = false; }
+  });
+  document.addEventListener('langchange', render);
+  const n = new URLSearchParams(location.search).get('n');
+  if (n) { $('#t-n').value = n; $('#t-e').focus(); }
+}
+</script>
+</body>
+</html>

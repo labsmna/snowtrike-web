@@ -289,3 +289,12 @@ $$;
 select position('textExtra' in pg_get_functiondef('public.place_order(jsonb)'::regprocedure)) > 0 as snowtrike_personalitzada;
 
 alter function public.stamp_order_dates() set search_path = public;
+
+-- La funció "botiga" fa servir la clau de servei: ha de poder llegir i escriure totes les taules.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;

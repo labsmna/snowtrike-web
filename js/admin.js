@@ -1651,7 +1651,7 @@
             <label class="field"><span>Text</span><textarea name="body" rows="9" placeholder="Hola {nom},&#10;&#10;Aquest mes hem afegit…&#10;&#10;Una abraçada."></textarea><small>Deixa una línia en blanc entre paràgrafs. <code>{nom}</code> es canvia pel nom de cada persona. El text s'envia igual a tothom, així que tria un sol idioma (pots filtrar per idioma a dalt).</small></label>
             <div class="row">
               <label class="field"><span>Text del botó (opcional)</span><input name="ctaLabel" maxlength="60" placeholder="Veure la botiga"></label>
-              <label class="field"><span>Enllaç del botó</span><input name="ctaUrl" type="url" placeholder="https://snowtrike.es/"></label>
+              <label class="field"><span>Enllaç del botó</span><input name="ctaUrl" type="url" placeholder="https://snowtrike.store/"></label>
             </div>
             <label class="field"><span>Correu per a la prova</span><input name="test" type="email" placeholder="el-teu-correu@exemple.com"></label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">

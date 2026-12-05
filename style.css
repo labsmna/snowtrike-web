@@ -760,3 +760,13 @@ html,body{overflow-x:clip}
   .hero__title{font-size:28px}
   .nav__cart{padding:0 4px 0 9px}
 }
+
+/* Seguiment i subscripció */
+.trk{max-width:640px;display:grid;gap:20px}
+.trk h2{font-size:clamp(22px,2.6vw,32px);letter-spacing:.03em}
+.trk__steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;counter-reset:s}
+.trk__steps li{border-top:3px solid var(--line);padding-top:10px;font-size:13px;color:var(--mute);display:grid;gap:2px}
+.trk__steps li.is-done{border-color:var(--lime);color:#fff}
+.trk__steps small{color:var(--mute);font-size:11.5px}
+.trk__cancel{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:12px;justify-items:start}
+@media (max-width:560px){.trk__steps{grid-template-columns:1fr 1fr}}

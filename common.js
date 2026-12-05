@@ -106,7 +106,7 @@ window.ST = (function () {
       <div><h3>Botiga</h3><ul>${shopCats.map((c) => `<li><a href="botiga.html#${c.id}">${c.name}</a></li>`).join('')}</ul></div>
       <div><h3>Snowtrike</h3><ul><li><a href="index.html#models">La Snowtrike</a></li><li><a href="historia.html">Història</a></li><li><a href="index.html#feta">Fitxa tècnica</a></li><li><a href="index.html#spots">Spots</a></li><li><a href="index.html#galeria">Galeria</a></li></ul></div>
       <div><h3>Professionals</h3><ul><li><a href="b2b.html">Àrea B2B</a></li><li><a href="b2b.html#lloguer">Lloguer a estacions</a></li><li><a href="b2b.html#perfils">Botigues i distribuïdors</a></li></ul></div>
-      <div><h3>Contacte</h3><ul><li><a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.instagram.com/snowtrike/" target="_blank" rel="noopener">Instagram</a></li><li><a href="b2b.html#contacte">Formulari</a></li></ul></div>
+      <div><h3>Contacte</h3><ul><li><a href="https://wa.me/${WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://www.instagram.com/snowtrike/" target="_blank" rel="noopener">Instagram</a></li><li><a href="b2b.html#contacte">Formulari</a></li><li><a href="seguiment.html">Segueix la comanda</a></li></ul></div>
     </div>
     <p class="foot__word" aria-hidden="true">Snowtrike</p>
     <div class="foot__row">

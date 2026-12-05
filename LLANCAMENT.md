@@ -3,7 +3,7 @@
 Tots els comptes (Supabase, Stripe, Resend, domini) **a nom de Snowtrike**, no de MNA Labs.
 
 ## 0. Abans de començar
-- **Domini nou.** `snowtrike.es` ja no és de la marca (redirigeix a spam). Al codi hi surt com a adreça provisional: cal canviar `snowtrike.es` i `info@snowtrike.es` pel domini i correu nous (buscar i substituir).
+- **Domini:** `snowtrike.store` (comprat a DonDominio, DNS a Cloudflare). Correu de contacte: marketingsnowtrike@gmail.com.
 - Dades fiscals (raó social, NIF, adreça), IBAN, preus definitius, estoc i despeses d'enviament.
 
 ## 1. Supabase (base de dades)

@@ -22,7 +22,7 @@
 //   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET
 //   SENDCLOUD_PUBLIC_KEY, SENDCLOUD_SECRET_KEY
 //   PACKLINK_API_KEY  (preus reals de transportistes; opcional)
-//   SITE_URLS  adreces on viu la botiga, separades per comes (p. ex. https://snowtrike.es/,http://localhost:4200)
+//   SITE_URLS  adreces on viu la botiga, separades per comes (p. ex. https://snowtrike.store,http://localhost:4930)
 //   RESEND_API_KEY, EMAIL_FROM  (correus als clients; opcional)
 // SUPABASE_URL i la clau de servei (SUPABASE_SECRET_KEYS o SUPABASE_SERVICE_ROLE_KEY) els posa Supabase sol.
 //
@@ -856,7 +856,7 @@ function campaignMail(camp, c, cfg) {
   const html = mailLayout(camp.subject, inner, { contact: '', sign: '' })
     .replace(/<tr><td style="padding:18px 32px 26px;border-top:1px solid #e5e5ea[^>]*>[\s\S]*?<\/td><\/tr>/, () => footer);
   return {
-    from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [c.email], reply_to: co.email || 'marketingsnowtrike@gmail.com',
+    from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.store>', to: [c.email], reply_to: co.email || 'marketingsnowtrike@gmail.com',
     subject: camp.subject, html, text: htmlToText(html),
     headers: { 'List-Unsubscribe': `<${SB_URL()}/functions/v1/botiga/unsubscribe?t=${c.token}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   };
@@ -1009,9 +1009,9 @@ async function packlinkPrices(req) {
 }
 
 // ---------- Correus als clients (Resend) ----------
-// Secrets: RESEND_API_KEY (obligatori per enviar), EMAIL_FROM (p. ex. "Snowtrike <comandes@snowtrike.es>").
+// Secrets: RESEND_API_KEY (obligatori per enviar), EMAIL_FROM (p. ex. "Snowtrike <comandes@snowtrike.store>").
 // Cada correu d'una comanda s'envia una sola vegada (orders.email_log guarda quan).
-const SITE_BASE = () => (env('SITE_URLS').split(',').map((s) => s.trim().replace(/\/$/, '')).find((u) => u.startsWith('https://')) || 'https://snowtrike.es/');
+const SITE_BASE = () => (env('SITE_URLS').split(',').map((s) => s.trim().replace(/\/$/, '')).find((u) => u.startsWith('https://')) || 'https://snowtrike.store');
 const mailEsc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const MAIL = {
   ca: {
@@ -1068,7 +1068,7 @@ async function sendMail({ to, subject, html }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.es>', to: [to], reply_to: 'marketingsnowtrike@gmail.com', subject, html, text: htmlToText(html) }),
+    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Snowtrike <comandes@snowtrike.store>', to: [to], reply_to: 'marketingsnowtrike@gmail.com', subject, html, text: htmlToText(html) }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
 }
