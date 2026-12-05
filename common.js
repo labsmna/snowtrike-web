@@ -101,6 +101,7 @@ window.ST = (function () {
       <div class="foot__brand">
         <p class="foot__logo">Snowtrike</p>
         <p>La Snowtrike de descens per a la neu.<br>Winter riders since 2010.</p>
+        <p class="foot__tag" translate="no"><a href="https://www.instagram.com/explore/tags/theridersneverstop/" target="_blank" rel="noopener">#theridersneverstop</a></p>
       </div>
       <div><h3>Botiga</h3><ul>${shopCats.map((c) => `<li><a href="botiga.html#${c.id}">${c.name}</a></li>`).join('')}</ul></div>
       <div><h3>Snowtrike</h3><ul><li><a href="index.html#models">La Snowtrike</a></li><li><a href="historia.html">Història</a></li><li><a href="index.html#feta">Fitxa tècnica</a></li><li><a href="index.html#spots">Spots</a></li><li><a href="index.html#galeria">Galeria</a></li></ul></div>
@@ -109,7 +110,7 @@ window.ST = (function () {
     </div>
     <p class="foot__word" aria-hidden="true">Snowtrike</p>
     <div class="foot__row">
-      <p>Sant Salvador de Guardiola, Barcelona · Winter riders since 2010</p>
+      <p>Sant Salvador de Guardiola, Barcelona · Winter riders since 2010 · <span translate="no">#theridersneverstop</span></p>
       <p>Prototip de disseny de MNA Labs per a Snowtrike. No és la web oficial. Fotos: arxiu Snowtrike.</p>
     </div>
   </footer>`;

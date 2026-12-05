@@ -171,7 +171,7 @@ async function checkout(req) {
     payment_intent_data: { metadata: { order_number: order.number }, description: `Snowtrike ${order.number}` },
     // Pagament en 3 mesos sense interessos: Klarna (cal activar-lo al tauler de Stripe).
     ...(order.plan === '3m' ? { payment_method_types: ['klarna'] } : {}),
-    success_url: `${base}comanda.html?n=${encodeURIComponent(order.number)}&pagat=1`,
+    success_url: `${base}comanda.html?ok=${encodeURIComponent(order.number)}&t=${encodeURIComponent(order.invoice_token || '')}`,
     cancel_url: `${base}comanda.html?cancel=1`,
     expires_at: Math.floor(Date.now() / 1000) + 3600,
   });
@@ -852,7 +852,7 @@ function campaignMail(camp, c, cfg) {
   const co = cfg?.company || {};
   const unsub = `${SITE_BASE()}/subscripcio.html?baixa=${c.token}`;
   const inner = `<h1 style="font-size:22px;margin:0 0 14px">${mailEsc(camp.subject)}</h1>${paras}${camp.ctaLabel && camp.ctaUrl ? mailBtn(camp.ctaUrl, camp.ctaLabel) : ''}`;
-  const footer = `<tr><td style="padding:18px 32px 26px;border-top:1px solid #e5e5ea;font-size:12.5px;color:#6e6e73;line-height:1.5">${mailEsc(M.why)}<br>${mailEsc(co.name || 'Snowtrike')}${co.address ? ` · ${mailEsc(co.address)}` : ''}<br><a href="${mailEsc(unsub)}" style="color:#6e6e73">${mailEsc(M.unsub)}</a></td></tr>`;
+  const footer = `<tr><td style="padding:18px 32px 26px;border-top:1px solid #e5e5ea;font-size:12.5px;color:#6e6e73;line-height:1.5">${mailEsc(M.why)}<br>${mailEsc(co.name || 'Snowtrike')}${co.address ? ` · ${mailEsc(co.address)}` : ''} · #theridersneverstop<br><a href="${mailEsc(unsub)}" style="color:#6e6e73">${mailEsc(M.unsub)}</a></td></tr>`;
   const html = mailLayout(camp.subject, inner, { contact: '', sign: '' })
     .replace(/<tr><td style="padding:18px 32px 26px;border-top:1px solid #e5e5ea[^>]*>[\s\S]*?<\/td><\/tr>/, () => footer);
   return {

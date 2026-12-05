@@ -1,0 +1,7 @@
+// Publicació a Cloudflare (Workers amb fitxers estàtics).
+// Cloudflare executa "node tools/publica.js" (crea dist/) i després "npx wrangler deploy".
+{
+  "name": "snowtrike-web",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

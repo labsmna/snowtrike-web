@@ -60,7 +60,7 @@
       + (inv ? '' : '<p class="inv__muted">Document sense validesa fiscal fins que es confirmi el pagament.</p>');
   }
   (async () => {
-    try { o = (await A.api('/api/order?n=' + encodeURIComponent(q.get('n') || '') + '&t=' + encodeURIComponent(q.get('t') || ''))).order; render(); }
+    try { o = (await A.api('/api/order?n=' + encodeURIComponent(q.get('n') || '') + '&t=' + encodeURIComponent(q.get('t') || q.get('k') || ''))).order; render(); }
     catch (e) { $('#inv').innerHTML = '<p class="acc__empty">No hem trobat aquesta factura.</p>'; }
   })();
   document.addEventListener('langchange', render);

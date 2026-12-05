@@ -458,6 +458,9 @@ body.is-scrolled .nav{top:0;background:rgba(0,0,0,.82);backdrop-filter:blur(14px
 .nav__cart svg{width:15px;height:15px}
 .nav__cart .cart-count{background:#000;color:#fff;min-width:22px;height:22px}
 
+.foot__tag a,.community__tag a{color:var(--lime);font-family:var(--display);letter-spacing:.06em}
+.foot__tag{margin-top:14px}
+.community__tag{font-size:clamp(18px,2.2vw,28px);margin:-6px 0 28px}
 .foot__logo{font-family:var(--display);font-size:18px;letter-spacing:.22em;text-transform:uppercase;color:#fff!important;margin-bottom:14px}
 
 @media (max-width:1080px){
