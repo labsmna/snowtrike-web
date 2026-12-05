@@ -117,16 +117,14 @@ window.ST = (function () {
   document.body.insertAdjacentHTML('afterbegin', header);
   document.body.insertAdjacentHTML('beforeend', footer);
 
-  /* ---------- Scroll suau ---------- */
+  /* ---------- Scroll natiu (com Apple o Cupra): sense inèrcia afegida ---------- */
   gsap.registerPlugin(ScrollTrigger);
-  let lenis = null;
-  if (!reduce && window.Lenis) {
-    lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4) });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
-    gsap.ticker.lagSmoothing(0);
+  const lenis = null;
+  const lockScroll = (on) => document.documentElement.classList.toggle('no-scroll', on);
+  function goTo(t) {
+    const top = t.getBoundingClientRect().top + scrollY - 90;
+    scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   }
-  function goTo(t) { lenis ? lenis.scrollTo(t, { duration: 1.5, offset: -90 }) : t.scrollIntoView({ behavior: 'smooth' }); }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]'); if (!a) return;
     const url = new URL(a.href, location.href);
@@ -148,7 +146,7 @@ window.ST = (function () {
     if (!nav.classList.contains('is-open') && !keepNav) nav.classList.toggle('is-hidden', y > last && y > 400);
     last = y;
   };
-  if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll)); else addEventListener('scroll', () => onScroll(scrollY));
+  addEventListener('scroll', () => onScroll(scrollY), { passive: true });
 
   /* ---------- Menú de botiga ---------- */
   const mega = $('#mega'), shopBtn = $('#shopBtn'), burger = $('#burger'), drawer = $('#drawer');
@@ -169,7 +167,7 @@ window.ST = (function () {
   function openDrawer(on) {
     drawer.hidden = !on; document.body.classList.toggle('drawer-open', on);
     burger.setAttribute('aria-expanded', on);
-    if (lenis) on ? lenis.stop() : lenis.start();
+    lockScroll(on);
   }
   burger.addEventListener('click', () => openDrawer(drawer.hidden));
   $$('a', drawer).forEach((a) => a.addEventListener('click', () => openDrawer(false)));
@@ -236,7 +234,7 @@ window.ST = (function () {
   function openCart(on) {
     cartEl.classList.toggle('is-open', on);
     cartEl.setAttribute('aria-hidden', !on);
-    if (lenis) on ? lenis.stop() : lenis.start();
+    lockScroll(on);
   }
   $('#cartOpen').addEventListener('click', () => { closeMenus(); openCart(true); });
   $$('[data-close]', cartEl).forEach((b) => b.addEventListener('click', () => openCart(false)));
@@ -251,5 +249,5 @@ window.ST = (function () {
   }
   gsap.from('.nav > *:not(.mega)', { opacity: 0, y: -10, duration: 1, stagger: 0.06, ease: 'power3.out', delay: 0.3 });
 
-  return { $, $$, reduce, lenis, add, openCart, say, reveal, goTo, WA, esc, money };
+  return { $, $$, reduce, lenis, lockScroll, add, openCart, say, reveal, goTo, WA, esc, money };
 })();

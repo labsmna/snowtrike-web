@@ -179,10 +179,10 @@
     $('#qvAdd').textContent = p.sizes ? 'Tria una talla' : 'Afegeix a la cistella';
     $('#qvAdd').disabled = !!p.sizes;
     qv.hidden = false; requestAnimationFrame(() => qv.classList.add('is-open'));
-    if (window.ST.lenis) window.ST.lenis.stop();
+    window.ST.lockScroll(true);
     $('.qv__x').focus();
   }
-  function closeQV() { qv.classList.remove('is-open'); setTimeout(() => (qv.hidden = true), 350); if (window.ST.lenis) window.ST.lenis.start(); }
+  function closeQV() { qv.classList.remove('is-open'); setTimeout(() => (qv.hidden = true), 350); window.ST.lockScroll(false); }
   $('#qvSizeList').addEventListener('click', (e) => {
     const b = e.target.closest('[data-size]'); if (!b) return;
     size = b.dataset.size;
