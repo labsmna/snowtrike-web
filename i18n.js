@@ -5,6 +5,15 @@ window.I18N = (function () {
   const LANGS = ['ca', 'es', 'en', 'fr'];
   // [català, castellà, anglès]
   const T = [
+    ["/mes en 3 mesos","/mes en 3 meses","/mo. for 3 months"],
+    ["/mes durant 3 mesos","/mes durante 3 meses","/mo. for 3 months"],
+    ["sense interessos","sin intereses","interest-free"],
+    ["3 terminis de","3 plazos de","3 payments of"],
+    ["al 0%","al 0%","at 0%"],
+    ["o","o","or"],
+    ["al 0% d'interès","al 0% de interés","at 0% interest"],
+    ["en un sol pagament","en un solo pago","in a single payment"],
+    ["Els teus colors","Tus colores","Your colours"],
     ["Enllaç no vàlid.","Enlace no válido.","Invalid link."],
     ["Segueix la comanda","Sigue tu pedido","Track your order"],
     ["Seguiment","Seguimiento","Tracking"],
@@ -501,6 +510,15 @@ window.I18N = (function () {
 
   // Francès: [català, francès]
   const FR = [
+    ["/mes en 3 mesos","/mois sur 3 mois"],
+    ["/mes durant 3 mesos","/mois pendant 3 mois"],
+    ["sense interessos","sans frais"],
+    ["3 terminis de","3 versements de"],
+    ["al 0%","à 0 %"],
+    ["o","ou"],
+    ["al 0% d'interès","à 0 % d’intérêt"],
+    ["en un sol pagament","en un seul paiement"],
+    ["Els teus colors","Vos couleurs"],
     ["Enllaç no vàlid.","Lien non valide."],
     ["Segueix la comanda","Suivre ma commande"],
     ["Seguiment","Suivi"],

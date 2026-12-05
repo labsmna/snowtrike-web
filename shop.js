@@ -38,8 +38,8 @@
   /* Catàleg (preus pendents de la marca) */
   const SIZES = ['S', 'M', 'L', 'XL'];
   const P = [
-    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3199, img: 'media/shop-bike.jpg', desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.', buy: 'std' },
-    { id: 'snowtrike-custom', cat: 'trikes', sub: 'Personalitzada', name: 'Snowtrike personalitzada', price: 3647, art: 'custom', tag: 'A mida', desc: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.', buy: 'custom' },
+    { id: 'snowtrike', cat: 'trikes', sub: 'Snowtrike', name: 'Snowtrike', price: 3199, plan3: true, img: 'media/shop-bike.jpg', imgs: ['media/shop-bike.jpg', 'media/model-main.jpg', 'media/studio.jpg'], desc: 'Groc llima. Quadre d\'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.', buy: 'std' },
+    { id: 'snowtrike-custom', cat: 'trikes', sub: 'Personalitzada', name: 'Snowtrike personalitzada', price: 3647, plan3: true, img: 'media/model-special.jpg', imgs: ['media/model-special.jpg'], tag: 'A mida', desc: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.', buy: 'custom' },
     { id: 'skis-joc', cat: 'recanvis', sub: 'Esquís', name: 'Joc de 3 esquís', img: 'media/part-skis.jpg', desc: 'El joc complet d\'esquís originals: dos de darrere i un de davant.' },
     { id: 'ski', cat: 'recanvis', sub: 'Esquís', name: 'Esquí de recanvi', img: 'media/part-ski.jpg', desc: 'Un esquí original per substituir el que s\'hagi fet malbé.' },
     { id: 'forquilla', cat: 'recanvis', sub: 'Suspensió', name: 'Forquilla Marzocchi Dirt Jumper', img: 'media/part-fork.jpg', desc: 'La mateixa forquilla que porta la Snowtrike de sèrie.' },
@@ -54,17 +54,25 @@
     { id: 'targeta-regal', cat: 'experiencies', sub: 'Targeta regal', name: 'Targeta regal', art: 'gift', desc: 'Regala una jornada de prova o una peça de la botiga.' },
   ];
   const CATS = { tot: 'Tot', trikes: 'Snowtrikes', recanvis: 'Recanvis', lifestyle: 'Lifestyle', experiencies: 'Experiències' };
+  /* Preu: primer els 3 terminis al 0% (si el producte ho permet al panell), després el total */
+  const third = (n) => Math.round(n / 3 * 100) / 100;
+  const priceHTML = (p) => !p.price || p.quote ? 'Preu a consultar'
+    : p.plan3 ? `<span class="p-total" data-price="${p.price}">${money(p.price)}</span> <span class="p-month"><span>o</span> <span data-price="${third(p.price)}">${money(third(p.price))}</span><span>/mes en 3 mesos</span></span>`
+    : `<span data-price="${p.price}">${money(p.price)}</span>`;
+  /* Textos del panell: el català, o la traducció que s'hi hagi escrit */
+  const tr = (p, f) => { const l = window.I18N && window.I18N.lang; return (l && l !== 'ca' && p.i18n && p.i18n[l] && p.i18n[l][f]) || p[f]; };
   const media = (p) => p.img ? `<img src="${p.img}" alt="${esc(p.name)}" loading="lazy">` : p.art === 'custom' ? window.trikeSVG({ frame: '#ff6a13', skis: '#f2f2ee', grips: '#141414' }) : svg(p.art, p.bg);
 
   const grid = $('#grid');
-  grid.innerHTML = P.map((p, i) => `
+  const renderGrid = () => { grid.innerHTML = P.map((p, i) => `
     <article class="product" data-cat="${p.cat}" data-sub="${esc(p.sub)}">
       <button class="product__open" data-i="${i}" aria-label="Veure ${esc(p.name)}">
         <figure class="product__media">${media(p)}${p.tag ? `<span class="badge">${p.tag}</span>` : ''}</figure>
-        <span class="product__body"><span class="part__cat">${CATS[p.cat]} · ${esc(p.sub)}</span><span class="product__name">${esc(p.name)}</span><span class="part__price">${p.price ? `${p.from ? '<span>Des de</span> ' : ''}<span data-price="${p.price}">${money(p.price)}</span>` : 'Preu a consultar'}</span></span>
+        <span class="product__body"><span class="part__cat">${CATS[p.cat]} · ${esc(p.sub)}</span><span class="product__name">${esc(tr(p, 'name'))}</span><span class="part__price">${priceHTML(p)}</span></span>
       </button>
       <button class="part__add" data-add="${i}" aria-label="Afegeix ${esc(p.name)} a la cistella">+</button>
-    </article>`).join('');
+    </article>`).join(''); };
+  renderGrid();
 
   /* Pestanyes i subcategories */
   const subs = $('#subs');
@@ -99,12 +107,25 @@
   if (CATS[location.hash.slice(1)] && location.hash !== '#tot') setTimeout(() => goTo($('#tabs')), 500);
 
   /* Fitxa de la Snowtrike */
-  const buyImg = $('#buyImg'), thumbs = $$('.buy__thumbs button'), qtyOut = $('#buyQty');
+  const buyImg = $('#buyImg'), qtyOut = $('#buyQty'), thumbBox = $('.buy__thumbs');
+  let preview = false; // personalitzada: vista orientativa amb els colors triats
+  const thumbs = () => $$('.buy__thumbs button');
   function show(src) {
-    if (buyImg.getAttribute('src') === src) return;
+    preview = src === 'preview';
+    $('#buyCustom').hidden = !preview; $('#buyNote').hidden = !preview; buyImg.hidden = preview;
+    thumbs().forEach((t) => t.classList.toggle('is-active', t.dataset.src === src));
+    if (preview || buyImg.getAttribute('src') === src) return;
     buyImg.classList.add('is-fading');
     setTimeout(() => { buyImg.src = src; buyImg.onload = () => buyImg.classList.remove('is-fading'); }, 250);
-    thumbs.forEach((t) => t.classList.toggle('is-active', t.dataset.src === src));
+  }
+  let shownModel = null;
+  function gallery(model) {
+    if (shownModel === model) return; shownModel = model;
+    const p = P.find((x) => x.buy === model), imgs = (p && p.imgs && p.imgs.length ? p.imgs : [p && p.img]).filter(Boolean);
+    thumbBox.innerHTML = imgs.map((src) => `<button data-src="${esc(src)}" aria-label="${esc(tr(p, 'name'))}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')
+      + (model === 'custom' ? '<button data-src="preview" class="buy__thumb-preview"><span>Els teus colors</span></button>' : '');
+    thumbBox.hidden = thumbBox.children.length < 2;
+    show(imgs[0] || 'preview');
   }
   /* Model: estàndard o personalitzat (preus provisionals) */
   let BASE = 3199, CUSTOM = 3647, TEXT = 0; // per defecte; manen els del panell
@@ -115,18 +136,23 @@
   function setPrice(el, n) { el.dataset.price = n; el.textContent = money(n); }
   function update() {
     const custom = isCustom(), p = unitPrice(), third = Math.round(p / 3 * 100) / 100;
-    $('#custom').hidden = !custom; $('#buyCustom').hidden = !custom; $('#buyNote').hidden = !custom; buyImg.hidden = custom;
-    $('.buy__thumbs').hidden = custom;
+    $('#custom').hidden = !custom;
+    gallery(custom ? 'custom' : 'std');
     if (custom) $('#buyCustom').innerHTML = window.trikeSVG(cfg());
-    $('.buy__name').textContent = custom ? 'Snowtrike personalitzada' : 'Snowtrike';
+    const bp = P.find((x) => x.buy === (custom ? 'custom' : 'std'));
+    $('.buy__name').textContent = tr(bp, 'name');
+    const d = tr(bp, 'long') || tr(P[0], 'long'); if (d) $('.buy__desc').textContent = d;
     setPrice($('[data-unit]'), p); setPrice($('[data-third]'), third);
     setPrice($('input[name="plan"][value="Pagament únic"]').closest('.plan').querySelector('.plan__p'), p);
     setPrice($('input[name="plan"][value="3 mesos sense interessos"]').closest('.plan').querySelector('[data-price]'), third);
   }
   function pick(model) { const r = $(`input[name="model"][value="${model}"]`); if (r) { r.checked = true; update(); } }
-  thumbs.forEach((t) => t.addEventListener('click', () => show(t.dataset.src)));
-  $('.buy__info').addEventListener('change', (e) => { if (['model', 'frame', 'skis', 'grips'].includes(e.target.name)) update(); });
-  $('#cText').addEventListener('input', update);
+  thumbBox.addEventListener('click', (e) => { const t = e.target.closest('[data-src]'); if (t) show(t.dataset.src); });
+  $('.buy__info').addEventListener('change', (e) => {
+    if (['frame', 'skis', 'grips'].includes(e.target.name)) { update(); show('preview'); }
+    else if (e.target.name === 'model') update();
+  });
+  $('#cText').addEventListener('input', () => { update(); show('preview'); });
   $$('.buy .qty button').forEach((b) => b.addEventListener('click', () => { qtyOut.textContent = Math.max(1, +qtyOut.textContent + +b.dataset.q); }));
   $('#buyAdd').addEventListener('click', () => {
     const plan = val('plan').value, c = cfg();
@@ -137,7 +163,7 @@
     add({ ...item, price: unitPrice(), plan: plan === 'Pagament únic' ? '' : plan }, +qtyOut.textContent);
     openCart(true);
   });
-  document.addEventListener('langchange', update);
+  document.addEventListener('langchange', () => { renderGrid(); apply(); update(); });
   if (new URLSearchParams(location.search).get('model') === 'custom') { pick('custom'); setTimeout(() => goTo($('.buy')), 500); }
   update();
 
@@ -151,14 +177,19 @@
       const get = (id) => list.find((p) => p.id === id);
       const std = get('snowtrike'), custom = get('snowtrike-custom');
       if (std) BASE = std.price;
-      if (custom) { CUSTOM = custom.price; if (custom.options) TEXT = custom.options.textExtra; }
-      P.forEach((p, i) => {
+      if (custom) { CUSTOM = custom.price; if (custom.options) TEXT = custom.options.textExtra || 0; }
+      P.forEach((p) => {
         const live = get(p.id);
-        if (!live || live.quote || !p.price) return;
-        p.price = live.price;
-        const el = grid.querySelector('[data-i="' + i + '"] .part__price [data-price]');
-        if (el) setPrice(el, live.price);
+        if (!live) return;
+        p.name = live.name || p.name;
+        p.desc = live.short || p.desc;
+        p.long = (live.description || []).join('\n\n') || p.long;
+        if (live.images && live.images.length) { p.img = live.images[0]; p.imgs = live.images; }
+        p.price = live.quote ? 0 : live.price; p.quote = !!live.quote; p.plan3 = !!live.plan3;
+        if (live.badge !== undefined) p.tag = live.badge;
+        p.i18n = live.i18n || {};
       });
+      renderGrid(); apply(); shownModel = null;
       setPrice($('input[name="model"][value="std"]').closest('.plan').querySelector('[data-price]'), BASE);
       setPrice($('input[name="model"][value="custom"]').closest('.plan').querySelector('[data-price]'), CUSTOM);
       update();
@@ -172,8 +203,8 @@
     if (p.buy) { pick(p.buy); if (current !== 'tot' && current !== 'trikes') location.hash = 'trikes'; goTo($('.buy')); return; }
     $('#qvMedia').innerHTML = media(p);
     $('#qvCat').textContent = CATS[p.cat] + ' · ' + p.sub;
-    $('#qvName').textContent = p.name;
-    $('#qvDesc').textContent = p.desc;
+    $('#qvName').textContent = tr(p, 'name');
+    $('#qvDesc').textContent = tr(p, 'desc');
     $('#qvSizes').hidden = !p.sizes;
     $('#qvSizeList').innerHTML = (p.sizes || []).map((s) => `<button type="button" class="size" data-size="${s}">${s}</button>`).join('');
     $('#qvAdd').textContent = p.sizes ? 'Tria una talla' : 'Afegeix a la cistella';

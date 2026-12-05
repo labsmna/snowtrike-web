@@ -43,10 +43,10 @@ const P = (o) => ({ stock: 0, status: 'active', images: [], description: [], spe
 const products = [
   P({ id: 'snowtrike', slug: 'snowtrike', sku: 'ST-STD', name: 'Snowtrike', variant: 'Groc llima', category: 'trikes', price: 3199, stock: 20, weight: 17, plan3: true,
     images: ['media/shop-bike.jpg', 'media/model-main.jpg', 'media/studio.jpg'],
-    short: 'La Snowtrike de descens per a la neu, de sèrie en groc llima.',
+    short: "Groc llima. Quadre d'alumini fet a Catalunya i forquilla Marzocchi Dirt Jumper.",
     description: ['Quadre d\'alumini fet a Catalunya, forquilla Marzocchi Dirt Jumper, cockpit FSA + Pirate i tres esquís dissenyats per a ella.'],
     specs: { Quadre: 'Alumini', Forquilla: 'Marzocchi Dirt Jumper', Cockpit: 'FSA + Pirate', Esquís: '3' } }),
-  P({ id: 'snowtrike-custom', slug: 'snowtrike-personalitzada', sku: 'ST-CUSTOM', name: 'Snowtrike personalitzada', variant: '', category: 'trikes', price: 3647, stock: 50, weight: 17, plan3: true, badge: 'A mida',
+  P({ id: 'snowtrike-custom', slug: 'snowtrike-personalitzada', sku: 'ST-CUSTOM', name: 'Snowtrike personalitzada', variant: '', category: 'trikes', price: 3647, stock: 50, weight: 17, plan3: true, badge: 'A mida', images: ['media/model-special.jpg'],
     short: 'Tria els colors del quadre, dels esquís i dels punys, i posa-hi el teu nom o número.',
     options: {
       choices: { frame: ['Groc llima', 'Negre mat', 'Blanc', 'Taronja', 'Vermell', 'Verd bosc'], skis: ['Negre', 'Blanc', 'Groc llima'], grips: ['Negre', 'Groc llima', 'Blanc'] },
