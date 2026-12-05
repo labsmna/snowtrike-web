@@ -135,7 +135,8 @@ const cents = (eur) => Math.round(Number(eur) * 100);
 function allowedReturn(url) {
   try {
     const u = new URL(url);
-    const allowed = env('SITE_URLS').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
+    // Es compara només l'origen (https://domini), tant si SITE_URLS porta camí (…/snowtrike-web/) com si no
+    const allowed = env('SITE_URLS').split(',').map((s) => { try { return new URL(s.trim()).origin; } catch { return ''; } }).filter(Boolean);
     return allowed.includes(u.origin) || u.hostname === 'localhost' ? `${u.origin}${u.pathname}` : null;
   } catch { return null; }
 }
