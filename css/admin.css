@@ -340,3 +340,152 @@ dl.meta dd { margin: 0; }
 
 .page, .col { grid-template-columns: minmax(0, 1fr); }
 .seg { min-width: 0; }
+
+/* =====================================================================
+   Estètica Snowtrike: fons negre, text blanc, accent llima, botons en
+   píndola i titulars en Michroma, com a la botiga. Va al final perquè
+   mani sobre els colors clars d'abans.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+  --lime: #d4f21c;
+  --bg: #000;
+  --card: #0e0e0e;
+  --side: #050505;
+  --top: #000;
+  --ink: #fff;
+  --muted: rgba(255, 255, 255, .62);
+  --faint: rgba(255, 255, 255, .4);
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .22);
+  --action: #fff;
+  --link: var(--lime);
+  --ok: #8be09f;
+  --ok-bg: rgba(80, 200, 120, .14);
+  --warn: #ffc865;
+  --warn-bg: rgba(255, 185, 50, .14);
+  --bad: #ff8178;
+  --bad-bg: rgba(255, 90, 80, .14);
+  --info-bg: rgba(130, 165, 255, .12);
+  --info: #b3c8ff;
+  --font: "Inter Tight", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: "Michroma", "Archivo", sans-serif;
+  --wide: "Archivo", system-ui, sans-serif;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, .08);
+}
+body { font-weight: 400; }
+:focus-visible { outline-color: var(--lime); }
+::selection { background: var(--lime); color: #000; }
+h1, .page-head h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 1.15rem; }
+h2 { font-weight: 500; letter-spacing: .01em; }
+
+/* Barra de dalt i menú */
+.top { border-bottom: 1px solid var(--line); height: 56px; }
+.top .brand { font-family: var(--display); font-weight: 400; letter-spacing: .14em; font-size: .8rem; }
+.top .brand small { font-family: var(--font); letter-spacing: .02em; color: var(--muted); }
+.top a, .top button { color: var(--muted); }
+.top a:hover, .top button:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.shell { min-height: calc(100vh - 56px); }
+.side { border-right: 1px solid var(--line); top: 56px; height: calc(100vh - 56px); }
+.side a { color: var(--muted); font-weight: 500; border-radius: 999px; padding: 8px 14px; }
+.side a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.side a.is-on { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: none; }
+.side a.is-on svg { color: var(--lime); }
+.side a .count { background: var(--lime); color: #000; font-weight: 600; }
+.side hr { border-top-color: var(--line); }
+.side-group { font-family: var(--wide); font-stretch: 125%; text-transform: uppercase; letter-spacing: .16em; font-size: .62rem; color: var(--faint); }
+
+/* Botons en píndola */
+.btn { border-radius: 999px; min-height: 36px; padding: 0 16px; background: #fff; color: #000; box-shadow: none; font-weight: 600; }
+.btn:hover { background: var(--lime); color: #000; }
+.btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.btn-danger { background: transparent; color: var(--bad); box-shadow: inset 0 0 0 1px rgba(255, 129, 120, .45); }
+.btn-danger:hover { background: var(--bad-bg); color: var(--bad); }
+.btn-plain, .btn-plain:hover { background: none; box-shadow: none; color: var(--lime); }
+.btn-lime { background: var(--lime); color: #000; }
+.btn-lime:hover { background: #fff; }
+
+/* Camps */
+.field input, .field select, .field textarea, .inline-input, .toolbar input[type=search], .list select, .tool-select, .list .cell {
+  background: #111; color: #fff; border-color: var(--line-strong);
+}
+.field input:focus, .field select:focus, .field textarea:focus, .inline-input:focus { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+.field input::placeholder, .field textarea::placeholder { color: var(--faint); }
+select option { background: #111; color: #fff; }
+
+/* Pestanyes, filtres i segments */
+.sec-tabs, .seg { background: #111; }
+.sec-tabs button[aria-selected="true"], .seg button.is-on { background: #fff; color: #000; box-shadow: none; }
+.sec-tabs button, .seg button { border-radius: 999px; }
+.filters button { border-radius: 999px; }
+.filters button.is-on { background: #fff; color: #000; }
+.tabs button[aria-selected="true"] { border-color: var(--lime); }
+
+/* Etiquetes i interruptors */
+.badge { background: rgba(255, 255, 255, .1); color: #ddd; }
+.switch span, .switch i { background: #333; }
+.switch input:checked + span, .switch input:checked + i { background: var(--lime); }
+.switch input:checked + span::after, .switch input:checked + i::after { background: #000; }
+
+/* Taules i llistes */
+.list th { background: #0a0a0a; color: var(--faint); font-family: var(--wide); font-stretch: 125%; text-transform: uppercase; letter-spacing: .12em; font-size: .64rem; }
+.list tbody tr:hover, .todo button:hover, .pipeline button:hover { background: rgba(255, 255, 255, .04); }
+.todo b { background: rgba(255, 255, 255, .1); }
+.pthumb, .media-item { background: #161616; }
+.media-item .tools button { background: rgba(0, 0, 0, .8); color: #fff; }
+.drop:hover, .drop.is-over { background: rgba(212, 242, 28, .05); border-color: var(--lime); color: #fff; }
+.drop b { color: #fff; }
+.list .cell:hover, .list .cell:focus { border-color: var(--lime); }
+
+/* Tauler */
+.kpi { background: var(--card); }
+.kpi b, .pipeline b { font-family: var(--wide); font-stretch: 125%; font-weight: 600; letter-spacing: .01em; }
+.pipeline { background: var(--card); }
+.pipeline button.is-hot { border-top-color: var(--lime); background: rgba(212, 242, 28, .06); }
+.bar i, .m-track i { background: var(--lime); }
+.bar:hover, .bar:focus-visible { background: rgba(255, 255, 255, .05); }
+.m-track { background: #1a1a1a; }
+.tip { background: #161616; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(0, 0, 0, .6); }
+.tip b { color: #fff; }
+.notice { background: rgba(255, 255, 255, .04); }
+.back:hover { background: rgba(255, 255, 255, .08); }
+.icon-x:hover { background: var(--bad-bg); }
+
+/* Barra de desar i avisos */
+.savebar { background: #000; border-bottom: 1px solid var(--line); }
+.savebar strong::before { background: var(--lime); }
+.savebar .btn-ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.savebar .btn-save { background: var(--lime); color: #000; }
+.savebar .btn-save:hover { background: #fff; }
+.toast { background: #fff; color: #000; font-weight: 500; border-radius: 999px; padding: 11px 20px; }
+.toast.is-bad { background: var(--bad); color: #000; }
+
+/* Pantalla d'entrada: foto de la Snowtrike de fons */
+.login { background: linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .85)), url("../media/hero-1.jpg") center / cover no-repeat, #000; }
+.login form { background: rgba(14, 14, 14, .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px var(--line); border-radius: 18px; }
+.login .brand { font-family: var(--display); font-weight: 400; letter-spacing: .14em; }
+.login h1 { font-size: 1.3rem; margin-bottom: 4px; }
+.login .btn { min-height: 46px; }
+
+/* Avís per instal·lar el panell al mòbil */
+.installbar { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px; padding: 12px 16px; background: #0b0b0b; border-bottom: 1px solid var(--line); }
+.installbar[hidden] { display: none !important; }
+.installbar__icon svg { width: 36px; height: 36px; display: block; }
+.installbar__txt { display: grid; gap: 1px; min-width: 0; }
+.installbar__txt b { font-weight: 600; }
+.installbar__txt small { color: var(--muted); font-size: .78rem; }
+.installbar__x { width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+.installbar__x:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.installbar__how { grid-column: 1 / -1; font-size: .84rem; color: #ddd; background: #141414; border-radius: 10px; padding: 10px 12px; }
+@media (max-width: 560px) {
+  .installbar { grid-template-columns: auto 1fr auto; }
+  .installbar .btn { grid-column: 2 / 3; justify-self: start; }
+  .installbar__x { grid-row: 1; grid-column: 3; }
+}
+@media (max-width: 900px) {
+  .side { top: 56px; box-shadow: 4px 0 24px rgba(0, 0, 0, .6); }
+}
+@media (display-mode: standalone) {
+  .top { height: calc(56px + env(safe-area-inset-top)); }
+}

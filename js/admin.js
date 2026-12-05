@@ -47,7 +47,42 @@
   const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let installPrompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; $('#install-btn')?.removeAttribute('hidden'); });
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); installPrompt = e;
+    $('#install-btn')?.removeAttribute('hidden');
+    const bar = $('#installbar'); if (bar && !installDismissed()) { bar.hidden = false; $('[data-install="go"]', bar)?.removeAttribute('hidden'); }
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; $('#installbar')?.setAttribute('hidden', ''); });
+  // Avís a dalt del panell: "Instal·la'l al mòbil". Es pot tancar i no torna a sortir en aquest dispositiu.
+  const installDismissed = () => { try { return localStorage.getItem('st-admin-install') === 'no'; } catch { return false; } };
+  const isTouch = () => matchMedia('(pointer: coarse)').matches;
+  function installBar() {
+    if (isApp() || installDismissed()) return '<div class="installbar" id="installbar" hidden></div>';
+    const show = installPrompt || isIOS() || isTouch();
+    return `<div class="installbar" id="installbar" ${show ? '' : 'hidden'}>
+      <span class="installbar__icon">${LOGO}</span>
+      <span class="installbar__txt"><b>Tingues el panell al mòbil</b><small>Com una app: s'obre d'un toc i et pot avisar de les comandes noves.</small></span>
+      <button class="btn btn-lime" type="button" data-install="go" ${installPrompt ? '' : 'hidden'}>Instal·la</button>
+      <button class="btn btn-ghost" type="button" data-install="how" ${installPrompt ? 'hidden' : ''}>Com fer-ho</button>
+      <button class="installbar__x" type="button" data-install="close" aria-label="Tanca l'avís">×</button>
+      <p class="installbar__how" hidden>${isIOS()
+        ? 'Obre aquesta pàgina amb <b>Safari</b>, toca <b>Compartir</b> (el quadrat amb la fletxa cap amunt) i després <b>Afegeix a la pantalla d’inici</b>.'
+        : 'Al menú <b>⋮</b> de Chrome, toca <b>Instal·la l’aplicació</b> o <b>Afegeix a la pantalla d’inici</b>.'}</p>
+    </div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-install]'); if (!b) return;
+    const bar = $('#installbar');
+    if (b.dataset.install === 'close') { try { localStorage.setItem('st-admin-install', 'no'); } catch {} bar.hidden = true; return; }
+    if (b.dataset.install === 'how') { const how = $('.installbar__how', bar); how.hidden = !how.hidden; return; }
+    if (b.dataset.install === 'go' && installPrompt) {
+      installPrompt.prompt();
+      const r = await installPrompt.userChoice.catch(() => null);
+      installPrompt = null;
+      if (r?.outcome === 'accepted') bar.hidden = true;
+      else { b.hidden = true; $('[data-install="how"]', bar).hidden = false; }
+    }
+  });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
     // En tocar un avís amb el panell ja obert: ves a la comanda i refresca.
@@ -241,6 +276,7 @@
         <a href="/" target="_blank" rel="noopener">Veure la botiga ↗</a>
         <button id="logout">Surt</button>
       </header>
+      ${installBar()}
       <div class="shell">
         <nav class="side" aria-label="Administració">
           ${nav('inici', 'Inici')}

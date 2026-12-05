@@ -111,7 +111,8 @@ window.ST = (function () {
     <p class="foot__word" aria-hidden="true">Snowtrike</p>
     <div class="foot__row">
       <p>Sant Salvador de Guardiola, Barcelona · Winter riders since 2010 · <span translate="no">#theridersneverstop</span></p>
-      <p>Prototip de disseny de MNA Labs per a Snowtrike. No és la web oficial. Fotos: arxiu Snowtrike.</p>
+      <p>© ${new Date().getFullYear()} Snowtrike SL. <span>Tots els drets reservats.</span></p>
+      <p class="foot__legal"><a href="legal.html#avis-legal">Avís legal</a> · <a href="legal.html#privacitat">Privacitat</a> · <a href="legal.html#cookies">Cookies</a> · <a href="legal.html#condicions">Condicions de venda</a></p>
     </div>
   </footer>`;
 

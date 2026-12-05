@@ -805,3 +805,33 @@ html,body{overflow-x:clip}
   /* Fitxa ràpida: botó de tancar visible sobre la foto */
   .qv__x{top:12px;right:12px;padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff}
 }
+
+/* Textos legals: primera capa d'informació sota els formularis i enllaços del peu */
+.form__legal{font-size:12px;line-height:1.55;color:var(--mute)}
+.form__legal a,.check a{text-decoration:underline;text-underline-offset:2px}
+.foot__row{flex-wrap:wrap}
+.foot__legal a{text-decoration:underline;text-underline-offset:2px}
+.foot__legal a:hover{color:#fff}
+/* Pàgina de textos legals */
+.legal{max-width:820px;margin:0 auto;padding:clamp(120px,14vw,170px) var(--pad) 80px}
+.legal h1{font-size:clamp(26px,3.4vw,44px);letter-spacing:.03em;margin-bottom:10px}
+.legal__toc{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 8px}
+.legal__toc a{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
+.legal__toc a:hover{box-shadow:inset 0 0 0 1px #fff}
+.legal section{padding-top:56px;scroll-margin-top:90px}
+.legal h2{font-size:clamp(18px,2vw,24px);letter-spacing:.04em;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.legal h3{font-family:var(--body);text-transform:none;font-weight:500;font-size:16px;margin:26px 0 8px}
+.legal p,.legal li{color:rgba(255,255,255,.78);font-size:15px;line-height:1.7}
+.legal p+p{margin-top:10px}
+.legal ul{padding-left:20px;display:grid;gap:6px;margin:8px 0}
+.legal a{text-decoration:underline;text-underline-offset:2px}
+.legal table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.legal th,.legal td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;color:rgba(255,255,255,.78)}
+.legal th{color:#fff;font-weight:500}
+.legal__upd{font-size:13px;color:var(--mute)}
+.legal__form{background:var(--panel);border-radius:6px;padding:20px 22px;margin-top:12px;font-size:14px}
+.legal [data-l]{display:none}
+html[lang="ca"] .legal [data-l="ca"],html:not([lang="ca"]) .legal [data-l="es"]{display:block}
+.legal__note{font-size:13px;color:var(--mute);margin-top:8px}
+html[lang="ca"] .legal__note,html[lang="es"] .legal__note{display:none}
+@media (max-width:560px){.legal table,.legal thead,.legal tbody,.legal tr,.legal th,.legal td{display:block}.legal thead{display:none}.legal td{border:0;padding:4px 0}.legal tr{border-bottom:1px solid var(--line);padding:10px 0}}
