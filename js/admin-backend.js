@@ -292,6 +292,27 @@
         const isAdmin = await rest('rpc/is_admin', { method: 'POST', body: {} });
         if (!isAdmin) { await this.logout(); throw new Error('Aquest usuari no té permís per administrar la botiga.'); }
       },
+      // Contrasenya oblidada: Supabase envia un correu amb un enllaç que torna a admin.html#access_token=…&type=recovery
+      canRecover: true,
+      async recover(email) {
+        const back = location.origin + location.pathname;
+        const res = await fetch(`${B.url}/auth/v1/recover?redirect_to=${encodeURIComponent(back)}`, { method: 'POST', headers: { apikey: B.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        if (res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        const msg = data.msg || data.error_description || data.message || '';
+        throw new Error(res.status === 429 || /rate|seconds/i.test(msg) ? 'Ja t\'hem enviat un correu fa poc. Espera uns minuts i torna-ho a provar.' : msg || 'No s\'ha pogut enviar el correu.');
+      },
+      async setNewPassword({ access_token, refresh_token, expires_in }, password) {
+        const res = await fetch(`${B.url}/auth/v1/user`, { method: 'PUT', headers: { apikey: B.key, Authorization: `Bearer ${access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data.msg || data.error_description || data.message || '';
+          throw new Error(res.status === 401 || res.status === 403 || /jwt|token|expired/i.test(msg) ? 'L\'enllaç ha caducat o no és vàlid. Demana un correu nou.' : /different from the old/i.test(msg) ? 'Ha de ser diferent de l\'anterior.' : /at least|weak|short/i.test(msg) ? 'La contrasenya és massa curta o massa fàcil.' : msg || 'No s\'ha pogut desar.');
+        }
+        keep({ access_token, refresh_token, expires_in: Number(expires_in) || 3600, user: data });
+        const isAdmin = await rest('rpc/is_admin', { method: 'POST', body: {} });
+        if (!isAdmin) { await this.logout(); throw new Error('Aquest usuari no té permís per administrar la botiga.'); }
+      },
       async logout() {
         if (auth) fetch(`${B.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: B.key, Authorization: `Bearer ${auth.access_token}` } }).catch(() => {});
         auth = null; session.set(KEY, null); session.remember(false);

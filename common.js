@@ -1,4 +1,6 @@
 /* Snowtrike · peces comunes a totes les pàgines: barra amb menú de botiga, cistella, peu, scroll suau. */
+// Enllaç de "contrasenya oblidada" del panell que arriba a una pàgina pública: porta'l al panell.
+if (/(^#|&)type=recovery(&|$)/.test(location.hash)) location.replace('admin.html' + location.hash);
 window.ST = (function () {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];

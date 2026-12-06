@@ -137,9 +137,11 @@
           ${BE.needsEmail ? `<label class="remember"><input type="checkbox" name="remember" ${isApp() ? 'checked' : ''}> Recorda'm en aquest dispositiu</label>` : ''}
           <p class="error" ${message ? '' : 'hidden'}>${esc(message)}</p>
           <button class="btn" type="submit" style="min-height:40px">Entra</button>
+          ${BE.canRecover ? '<button type="button" class="link-btn small" id="forgot">He oblidat la contrasenya</button>' : ''}
           <a href="/" class="small">← Torna a la botiga</a>
         </form>
       </div>`;
+    $('#forgot')?.addEventListener('click', () => showForgot($('#login').email?.value.trim()));
     $('#login').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = $('button', e.target); btn.disabled = true;
@@ -150,6 +152,71 @@
         btn.disabled = false;
         const p = $('.error'); p.textContent = err.message; p.hidden = false;
       }
+    });
+  }
+
+  // Demana el correu per recuperar la contrasenya.
+  function showForgot(email = '') {
+    app.innerHTML = `
+      <div class="login">
+        <form id="forgot-form" novalidate>
+          <div class="brand">${LOGO} SNOWTRIKE</div>
+          <div><h1>Contrasenya oblidada</h1><p class="muted">T'enviarem un correu amb un enllaç per posar-ne una de nova.</p></div>
+          <label class="field"><span>Correu</span><input type="email" name="email" autocomplete="username" value="${esc(email || 'marketingsnowtrike@gmail.com')}" required></label>
+          <p class="error" hidden></p>
+          <p class="ok-msg" hidden></p>
+          <button class="btn" type="submit" style="min-height:40px">Envia'm l'enllaç</button>
+          <button type="button" class="link-btn small" id="back-login">← Torna a l'entrada</button>
+        </form>
+      </div>`;
+    $('#back-login').addEventListener('click', () => showLogin());
+    $('#forgot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, btn = $('button[type=submit]', f), err = $('.error', f), ok = $('.ok-msg', f);
+      err.hidden = true; ok.hidden = true;
+      if (!f.email.checkValidity()) { err.textContent = 'Escriu un correu vàlid.'; err.hidden = false; return; }
+      btn.disabled = true;
+      try {
+        await BE.recover(f.email.value.trim());
+        ok.innerHTML = `Fet. Si <b>${esc(f.email.value.trim())}</b> té accés al panell, en uns minuts hi rebràs un correu. Obre l'enllaç des d'aquest mateix dispositiu. Mira també el correu brossa.`;
+        ok.hidden = false;
+      } catch (x) { err.textContent = x.message; err.hidden = false; }
+      btn.disabled = false;
+    });
+  }
+
+  // L'enllaç del correu torna aquí amb el testimoni a l'adreça: demana la contrasenya nova.
+  function showNewPassword(tokens) {
+    app.innerHTML = `
+      <div class="login">
+        <form id="newpw" novalidate>
+          <div class="brand">${LOGO} SNOWTRIKE</div>
+          <div><h1>Contrasenya nova</h1><p class="muted">Tria la contrasenya amb què entraràs al panell.</p></div>
+          <label class="field"><span>Contrasenya nova</span><input type="password" name="next" autocomplete="new-password" minlength="10" required autofocus><small>Mínim 10 caràcters.</small></label>
+          <label class="field"><span>Repeteix-la</span><input type="password" name="repeat" autocomplete="new-password" minlength="10" required></label>
+          <label class="remember"><input type="checkbox" name="remember" checked> Recorda'm en aquest dispositiu</label>
+          <p class="error" hidden></p>
+          <button class="btn" type="submit" style="min-height:40px">Desa i entra</button>
+        </form>
+      </div>`;
+    $('#newpw').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, btn = $('button[type=submit]', f), err = $('.error', f);
+      const fail = (m) => { err.textContent = m; err.hidden = false; };
+      err.hidden = true;
+      if (f.next.value.length < 10) return fail('Ha de tenir com a mínim 10 caràcters.');
+      if (f.next.value !== f.repeat.value) return fail('Les dues contrasenyes no coincideixen.');
+      btn.disabled = true;
+      try {
+        localStorage.setItem('st.remember', f.remember.checked ? '1' : '');
+        if (!f.remember.checked) localStorage.removeItem('st.remember');
+      } catch { /* mode privat */ }
+      try {
+        await BE.setNewPassword(tokens, f.next.value);
+        location.hash = '#/inici';
+        toast('Contrasenya nova desada.');
+        await boot();
+      } catch (x) { btn.disabled = false; fail(x.message); }
     });
   }
 
@@ -2184,5 +2251,13 @@
   }
 
   // ---------- Inici ----------
-  if (BE.hasSession()) boot(); else showLogin();
+  const authHash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  if (authHash.get('type') === 'recovery' && authHash.get('access_token')) {
+    const tokens = { access_token: authHash.get('access_token'), refresh_token: authHash.get('refresh_token'), expires_in: authHash.get('expires_in') };
+    history.replaceState(null, '', location.pathname); // treu el testimoni de l'adreça
+    showNewPassword(tokens);
+  } else if (authHash.get('error_description')) {
+    history.replaceState(null, '', location.pathname);
+    showLogin(/expired|invalid/i.test(authHash.get('error_code') + authHash.get('error_description')) ? 'L\'enllaç del correu ha caducat o ja s\'ha fet servir. Demana\'n un de nou.' : authHash.get('error_description'));
+  } else if (BE.hasSession()) boot(); else showLogin();
 })();

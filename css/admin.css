@@ -489,3 +489,6 @@ select option { background: #111; color: #fff; }
 @media (display-mode: standalone) {
   .top { height: calc(56px + env(safe-area-inset-top)); }
 }
+.login .link-btn { justify-self: start; color: var(--lime); text-decoration: none; }
+.login .link-btn:hover { text-decoration: underline; }
+.login .ok-msg { color: var(--ok); font-size: .86rem; line-height: 1.5; }
