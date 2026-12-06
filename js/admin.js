@@ -328,6 +328,7 @@
     if (!draft) return;
     const r = route();
     if (r.section === 'configuracio') fillShipDefaults();
+    if (r.section === 'configuracio' && r.id) ui.sec.cfg = r.id; // #/configuracio/compte obre directament la pestanya
     const { newOrders, newQuotes } = counts();
     const nav = (key, label, count) => `<a href="#/${key}" class="${r.section === key ? 'is-on' : ''}">${icon(key)}${label}${count ? `<span class="count">${count}</span>` : ''}</a>`;
     app.innerHTML = `
@@ -341,6 +342,7 @@
         <span class="brand">${LOGO} SNOWTRIKE <small>Administració</small></span>
         <span class="spacer"></span>
         <a href="/" target="_blank" rel="noopener">Veure la botiga ↗</a>
+        <a href="#/configuracio/compte" class="top-pw">Contrasenya</a>
         <button id="logout">Surt</button>
       </header>
       ${installBar()}
@@ -360,6 +362,7 @@
           ${nav('anuncis', 'Anuncis')}
           <hr>
           ${nav('configuracio', 'Configuració')}
+          <a href="#/configuracio/compte" class="side-sub">Canvia la contrasenya</a>
         </nav>
         <main class="main" id="main">${(VIEWS[r.section] || VIEWS.inici)(r.id)}</main>
       </div>`;

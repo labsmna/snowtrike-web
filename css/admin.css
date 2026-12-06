@@ -492,3 +492,5 @@ select option { background: #111; color: #fff; }
 .login .link-btn { justify-self: start; color: var(--lime); text-decoration: none; }
 .login .link-btn:hover { text-decoration: underline; }
 .login .ok-msg { color: var(--ok); font-size: .86rem; line-height: 1.5; }
+.side a.side-sub { font-size: .8rem; padding: 5px 14px 5px 42px; color: var(--faint); }
+.side a.side-sub:hover { color: #fff; }
